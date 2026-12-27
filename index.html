@@ -39,8 +39,12 @@ Clout Oops Family 概要（このページの内容の要約）
   「Advanced settings」画面で「Turn on Developer Mode」をオンにすること
   （「Start local LLM service on login」は任意）、画面上部の
   「Select a model to load」からモデルを読み込むこと、左サイドバーの
-  「Model Server」画面でのローカルサーバー起動（CORS有効化）、API設定への
-  入力値（http://127.0.0.1:1234/v1/chat/completions、モデル名、dummyキー）、
+  「Model Server」からDeveloper欄の「Local Server」を開き、画面上部の
+  「Status」トグルをオンにしてRunningにすること（「Reachable at:
+  http://127.0.0.1:1234」の表示と、「Loaded Models」でのREADY表示を確認。
+  接続できない場合は「Server Settings」でCORS関連の設定を確認）、API設定への
+  入力値（http://127.0.0.1:1234/v1/chat/completions、モデル詳細の
+  「API Model Identifier」の値（例：google/gemma-4-e4b）、dummyキー）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
   LM Studio公式サイトのみ。
 -->
@@ -428,14 +432,16 @@ footer.usage li{margin-bottom:4px}
 <li><b>モデルを読み込む。</b><br>
 セットアップが終わるとメイン画面が開きます。画面上部にある「Select a model to load」という欄をクリックし、ダウンロード済みのモデルを選んで読み込んでください。読み込みが完了するまで少し待ちます。</li>
 <li><b>ローカルサーバーを起動する。</b><br>
-左サイドバーの「Model Server」を開き、サーバーを起動してください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。サーバー設定にCORSを有効にする項目がある場合は、有効にしてください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
+左サイドバーの「Model Server」を開き、左下のDeveloper欄にある「Local Server」を選んでください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。起動ボタンは分かりにくい場所にあります。画面上部の「Status: Stopped」と書かれた部分の右にあるトグルをオンにしてください。「Status: Running」に変わり、その下に「Reachable at: http://127.0.0.1:1234」と表示されれば起動完了です。
+<br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。モデル名をクリックすると右側にモデル詳細が開き、「API Model Identifier」の欄に <code>google/gemma-4-e4b</code> のような識別子が表示されます。次の手順で使うので控えてください。
+<br>後で接続できない場合は、画面上部の「Server Settings」ボタンを開き、CORS関連の設定が有効になっているか確認してください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
 </atem:invoke>
 </atem:function_calls>
 <li><b>このページのAPI設定に入力する。</b><br>
 上の「API設定」を開き、次の値を入れて「設定を保存する」を押してください。そのあと、エンジン切替で「自分のAPIキー」を選びます。
 <div class="guide-values"><dl>
 <dt>エンドポイント</dt><dd><code>http://127.0.0.1:1234/v1/chat/completions</code></dd>
-<dt>モデル名</dt><dd>LM Studioに表示されるモデル名をそのまま入力</dd>
+<dt>モデル名</dt><dd>モデル詳細の「API Model Identifier」の値（例：<code>google/gemma-4-e4b</code>）をそのまま入力</dd>
 <dt>APIキー</dt><dd><code>dummy</code> など適当な文字列（キー欄が空だとこのページは送信しません）</dd>
 </dl></div></li>
 <li><b>生成する。</b><br>
@@ -445,7 +451,7 @@ footer.usage li{margin-bottom:4px}
 <ul>
 <li>入力は自分のPCの中だけで処理され、外部に送信されません。API利用料もかかりません。</li>
 <li>生成速度はGPUとモデルサイズで変わります。大きいモデルほど文章は良くなりやすい一方、応答は遅くなります。生成中は経過秒数が表示され、キャンセルもできます。</li>
-<li>うまくいかないときは、次の点を確認してください：LM Studioのサーバーが起動しているか、モデルが読み込まれているか、エンドポイントのポート番号（標準は <code>1234</code>）がLM Studio側の表示と合っているか、CORSが有効になっているか。</li>
+<li>うまくいかないときは、次の点を確認してください：画面上部の「Status」が「Running」になっているか、「Loaded Models」にモデルが「READY」と表示されているか、エンドポイントのポート番号（標準は <code>1234</code>）が「Reachable at」の表示と合っているか、モデル名が「API Model Identifier」の値と一致しているか、「Server Settings」でCORS関連の設定が有効になっているか。</li>
 </ul>
 <div class="guide-note">慣れてきたら、llama.cppなどのコマンドライン環境へ移行する選択肢もあります。まずはLM Studioで動かしてみて、物足りなくなってからで十分です。</div>
 </div>
