@@ -30,8 +30,9 @@ Clout Oops Family 概要（このページの内容の要約）
   ブラウザがローカルネットワークへの接続許可を求める場合があり、その場合は
   許可しないと自分のPCのサーバーへ届かない。
 - 「自分のPCのLLMで動かす（LM Studio編）」ガイド：コマンドラインに慣れていない
-  訪問者向けに、LM Studioのインストール（ダウンロードページに並ぶ別アプリ
-  「Bionic」と取り違えず、LM-Studio-...-x64.exe を選ぶ注意つき）、
+  訪問者向けに、LM Studioのインストール（公式トップページの大きなボタンは
+  別アプリ「Bionic」用なので押さず、https://lmstudio.ai/download で
+  「Download LM Studio」を選び、LM-Studio-...-x64.exe であることを確認する注意つき）、
   Gemma系モデルのダウンロード（VRAM別の
   目安つき）、モデル読み込み、ローカルサーバー起動（CORS有効化）、API設定への
   入力値（http://127.0.0.1:1234/v1/chat/completions、モデル名、dummyキー）、
@@ -403,9 +404,9 @@ footer.usage li{margin-bottom:4px}
 <p>疑似AIデモは雰囲気をつかむためのもので、文章の面白さは実モデルで動かしたときに一段上がります。特にSponnetは差が分かりやすいです。ここでは、コマンドラインを使わず、画面操作だけで自分のPCのLLMにつなぐ方法を説明します。VRChatのPCVR用に買ったPCであれば、GPUの性能はおおむね足ります。まずはこの形が一番手軽です。</p>
 <ol class="guide-steps">
 <li><b>LM Studioをインストールする。</b><br>
-<a href="https://lmstudio.ai" target="_blank" rel="noopener">LM Studio公式サイト（lmstudio.ai）</a>のダウンロードページで、「Download LM Studio」と書かれたボタンから、自分のOS向けのインストーラーをダウンロードしてインストールしてください。
+<a href="https://lmstudio.ai/download" target="_blank" rel="noopener">LM Studio公式ダウンロードページ（lmstudio.ai/download）</a>で、「Download LM Studio」と書かれたボタンから、自分のOS向けのインストーラーをダウンロードしてインストールしてください。
 <ul>
-<li>ダウンロードページには「Bionic」という別アプリのボタンも並んでいますが、そちらではありません。Bionicは同じ開発元のAIエージェントアプリで、このガイドには不要です。</li>
+<li>公式サイトのトップページにある大きなボタンは「Download LM Studio Bionic」と書かれた別アプリ用なので、押さないでください。Bionicは同じ開発元のAIエージェントアプリで、このガイドには不要です。上のリンクからダウンロードページへ直接進み、「Download LM Studio」と書かれたボタンを選んでください。</li>
 <li>ダウンロードしたファイル名が <code>LM-Studio-...-x64.exe</code> のような名前であることを確認してください。<code>Bionic-...</code> という名前のファイルは別アプリなので、使わないでください。</li>
 </ul>
 </li>
