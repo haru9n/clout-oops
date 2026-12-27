@@ -35,7 +35,9 @@ Clout Oops Family 概要（このページの内容の要約）
   「Download LM Studio」を選び、LM-Studio-...-x64.exe であることを確認する注意つき）、
   Gemma系モデルのダウンロード（初回起動時の「Your first model」画面で提案される
   gemma-4-e4b等をそのままダウンロードしてよい旨と、Discoverで検索する場合のVRAM別の
-  目安つき）、モデル読み込み、ローカルサーバー起動（CORS有効化）、API設定への
+  目安つき）、初回セットアップの「Advanced settings」画面で
+  「Turn on Developer Mode」をオンにすること（「Start local LLM service on login」は
+  任意）、モデル読み込み、ローカルサーバー起動（CORS有効化）、API設定への
   入力値（http://127.0.0.1:1234/v1/chat/completions、モデル名、dummyキー）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
   LM Studio公式サイトのみ。
@@ -419,6 +421,8 @@ footer.usage li{margin-bottom:4px}
 <li>VRAM 12GB以上：26B-A4B級のモデルも候補に入ります</li>
 </ul>
 ダウンロード容量は数GBから十数GBあります（提案モデルの場合は画面に容量が表示されます）。始める前にストレージの空き容量を確認してください。回線速度によっては時間がかかります。</li>
+<li><b>初回セットアップを進める。</b><br>
+セットアップの途中で「Advanced settings」という画面が出たら、「Turn on Developer Mode」のトグルをオンにしてください。後のローカルサーバー起動に必要です。「Start local LLM service on login」は任意です。オンにしておくと、PCへのログイン時にローカルサーバーが自動で起動します。設定したら「Continue to LM Studio」を押して進んでください。</li>
 <li><b>モデルを読み込む。</b><br>
 ダウンロードが終わったら、そのモデルを選んで読み込み（Load）ます。読み込みが完了するまで少し待ちます。</li>
 <li><b>ローカルサーバーを起動する。</b><br>
