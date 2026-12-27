@@ -34,10 +34,12 @@ Clout Oops Family 概要（このページの内容の要約）
   別アプリ「Bionic」用なので押さず、https://lmstudio.ai/download で
   「Download LM Studio」を選び、LM-Studio-...-x64.exe であることを確認する注意つき）、
   Gemma系モデルのダウンロード（初回起動時の「Your first model」画面で提案される
-  gemma-4-e4b等をそのままダウンロードしてよい旨と、Discoverで検索する場合のVRAM別の
-  目安つき）、初回セットアップの「Advanced settings」画面で
-  「Turn on Developer Mode」をオンにすること（「Start local LLM service on login」は
-  任意）、モデル読み込み、ローカルサーバー起動（CORS有効化）、API設定への
+  gemma-4-e4b等をそのままダウンロードしてよい旨と、左サイドバーの
+  「Model Search」で検索する場合のVRAM別の目安つき）、初回セットアップの
+  「Advanced settings」画面で「Turn on Developer Mode」をオンにすること
+  （「Start local LLM service on login」は任意）、画面上部の
+  「Select a model to load」からモデルを読み込むこと、左サイドバーの
+  「Model Server」画面でのローカルサーバー起動（CORS有効化）、API設定への
   入力値（http://127.0.0.1:1234/v1/chat/completions、モデル名、dummyキー）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
   LM Studio公式サイトのみ。
@@ -415,7 +417,7 @@ footer.usage li{margin-bottom:4px}
 </li>
 <li><b>モデルをダウンロードする。</b><br>
 初回起動時に「Your first model」という画面が出て、モデルが提案される場合があります（例：<code>google / gemma-4-e4b</code>）。その場合は、画面のダウンロードボタンを押して、そのままダウンロードして構いません。Cloutの生成にはこのモデルで十分です。モデル検索で探す必要はありません。
-<br>提案画面を「Skip for now」で飛ばした場合や、もっと大きなモデルを使いたい場合は、LM Studioのモデル検索（Discover）で <code>gemma</code> と検索し、モデルを選んでダウンロードしてください。選ぶ目安はGPUのVRAMです。
+<br>提案画面を「Skip for now」で飛ばした場合や、もっと大きなモデルを使いたい場合は、左サイドバーの「Model Search」を開き、<code>gemma</code> と検索してモデルを選んでダウンロードしてください。選ぶ目安はGPUのVRAMです。
 <ul>
 <li>VRAM 8GB前後：12B前後のモデルをQ4量子化で</li>
 <li>VRAM 12GB以上：26B-A4B級のモデルも候補に入ります</li>
@@ -424,9 +426,11 @@ footer.usage li{margin-bottom:4px}
 <li><b>初回セットアップを進める。</b><br>
 セットアップの途中で「Advanced settings」という画面が出たら、「Turn on Developer Mode」のトグルをオンにしてください。後のローカルサーバー起動に必要です。「Start local LLM service on login」は任意です。オンにしておくと、PCへのログイン時にローカルサーバーが自動で起動します。設定したら「Continue to LM Studio」を押して進んでください。</li>
 <li><b>モデルを読み込む。</b><br>
-ダウンロードが終わったら、そのモデルを選んで読み込み（Load）ます。読み込みが完了するまで少し待ちます。</li>
+セットアップが終わるとメイン画面が開きます。画面上部にある「Select a model to load」という欄をクリックし、ダウンロード済みのモデルを選んで読み込んでください。読み込みが完了するまで少し待ちます。</li>
 <li><b>ローカルサーバーを起動する。</b><br>
-LM StudioのDeveloper／Local Server画面を開き、Start Serverでサーバーを起動します。サーバー設定にCORSを有効にする項目がある場合は、有効にしてください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
+左サイドバーの「Model Server」を開き、サーバーを起動してください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。サーバー設定にCORSを有効にする項目がある場合は、有効にしてください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
+</atem:invoke>
+</atem:function_calls>
 <li><b>このページのAPI設定に入力する。</b><br>
 上の「API設定」を開き、次の値を入れて「設定を保存する」を押してください。そのあと、エンジン切替で「自分のAPIキー」を選びます。
 <div class="guide-values"><dl>
