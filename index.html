@@ -29,6 +29,12 @@ Clout Oops Family 概要（このページの内容の要約）
   dummy などのダミー文字列を入れる（キー欄が空だと送信されない）。
   ブラウザがローカルネットワークへの接続許可を求める場合があり、その場合は
   許可しないと自分のPCのサーバーへ届かない。
+- 「自分のPCのLLMで動かす（LM Studio編）」ガイド：コマンドラインに慣れていない
+  訪問者向けに、LM Studioのインストール、Gemma系モデルのダウンロード（VRAM別の
+  目安つき）、モデル読み込み、ローカルサーバー起動（CORS有効化）、API設定への
+  入力値（http://127.0.0.1:1234/v1/chat/completions、モデル名、dummyキー）、
+  ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
+  LM Studio公式サイトのみ。
 -->
 <html lang="ja">
 <head>
@@ -220,6 +226,22 @@ details.settings summary::-webkit-details-marker{display:none}
 .api-guide ul,.api-guide ol{margin:0 0 8px;padding-left:1.4em}
 .api-guide li{margin-bottom:4px}
 .api-guide code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+/* LM Studio guide (clean instruction layer) */
+.guide-body{padding:0 18px 18px;border-top:2px dashed var(--line);font-size:14px;font-weight:500;line-height:1.8}
+.guide-body p{margin:14px 0 8px}
+.guide-body h4{font-family:"Zen Maru Gothic",sans-serif;font-size:15px;margin:20px 0 6px}
+.guide-body ol.guide-steps{margin:8px 0;padding-left:1.5em}
+.guide-body ol.guide-steps>li{margin-bottom:14px}
+.guide-body ol.guide-steps>li::marker{font-weight:900}
+.guide-body ul{margin:6px 0 8px;padding-left:1.4em}
+.guide-body li{margin-bottom:4px}
+.guide-body code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+.guide-values{border:2.5px solid var(--line);border-radius:12px;background:var(--bg);padding:12px 14px;margin:8px 0}
+.guide-values dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.guide-values dt{font-weight:900;font-size:13px;white-space:nowrap}
+.guide-values dd{margin:0;min-width:0}
+@media(max-width:560px){.guide-values dl{grid-template-columns:1fr;gap:2px}.guide-values dd{margin-bottom:8px}.guide-values dd:last-child{margin-bottom:0}}
+.guide-note{background:var(--teal-soft);border-radius:10px;padding:12px 14px;margin-top:14px;font-size:13.5px}
 /* benchmark + pricing */
 .two-col{display:grid;grid-template-columns:1fr;gap:16px}
 @media(min-width:760px){.two-col{grid-template-columns:1.2fr.8fr}}
@@ -370,6 +392,44 @@ footer.usage li{margin-bottom:4px}
 <button type="button" class="btn" id="saveApiBtn">設定を保存する</button>
 <span class="hint" id="saveApiStatus"></span>
 </div>
+</div>
+</details>
+
+<details class="settings" id="lmstudioGuide" open>
+<summary><span>🖥 自分のPCのLLMで動かす（LM Studio編）</span><span>開く ▾</span></summary>
+<div class="guide-body">
+<p>疑似AIデモは雰囲気をつかむためのもので、文章の面白さは実モデルで動かしたときに一段上がります。特にSponnetは差が分かりやすいです。ここでは、コマンドラインを使わず、画面操作だけで自分のPCのLLMにつなぐ方法を説明します。VRChatのPCVR用に買ったPCであれば、GPUの性能はおおむね足ります。ローカルLLMの沼への入口として、まずはこの形が一番手軽です。</p>
+<ol class="guide-steps">
+<li><b>LM Studioをインストールする。</b><br>
+<a href="https://lmstudio.ai" target="_blank" rel="noopener">LM Studio公式サイト（lmstudio.ai）</a>から、自分のOS向けのインストーラーをダウンロードしてインストールしてください。</li>
+<li><b>モデルをダウンロードする。</b><br>
+LM Studioのモデル検索（Discover）で <code>gemma</code> と検索し、モデルを選んでダウンロードします。選ぶ目安はGPUのVRAMです。
+<ul>
+<li>VRAM 8GB前後：12B前後のモデルをQ4量子化で</li>
+<li>VRAM 12GB以上：26B-A4B級のモデルも候補に入ります</li>
+</ul>
+ダウンロード容量は数GBから十数GBあります。始める前にストレージの空き容量を確認してください。回線速度によっては時間がかかります。</li>
+<li><b>モデルを読み込む。</b><br>
+ダウンロードが終わったら、そのモデルを選んで読み込み（Load）ます。読み込みが完了するまで少し待ちます。</li>
+<li><b>ローカルサーバーを起動する。</b><br>
+LM StudioのDeveloper／Local Server画面を開き、Start Serverでサーバーを起動します。サーバー設定にCORSを有効にする項目がある場合は、有効にしてください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
+<li><b>このページのAPI設定に入力する。</b><br>
+上の「API設定」を開き、次の値を入れて「設定を保存する」を押してください。そのあと、エンジン切替で「自分のAPIキー」を選びます。
+<div class="guide-values"><dl>
+<dt>エンドポイント</dt><dd><code>http://127.0.0.1:1234/v1/chat/completions</code></dd>
+<dt>モデル名</dt><dd>LM Studioに表示されるモデル名をそのまま入力</dd>
+<dt>APIキー</dt><dd><code>dummy</code> など適当な文字列（キー欄が空だとこのページは送信しません）</dd>
+</dl></div></li>
+<li><b>生成する。</b><br>
+入力欄に日常の一コマなどを書いて「驚かせる」を押します。生成時にブラウザがローカルネットワークへの接続許可を求めてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。最初はSponnetで試すのがおすすめです。</li>
+</ol>
+<h4>補足</h4>
+<ul>
+<li>入力は自分のPCの中だけで処理され、外部に送信されません。API利用料もかかりません。</li>
+<li>生成速度はGPUとモデルサイズで変わります。大きいモデルほど文章は良くなりやすい一方、応答は遅くなります。生成中は経過秒数が表示され、キャンセルもできます。</li>
+<li>うまくいかないときは、次の点を確認してください：LM Studioのサーバーが起動しているか、モデルが読み込まれているか、エンドポイントのポート番号（標準は <code>1234</code>）がLM Studio側の表示と合っているか、CORSが有効になっているか。</li>
+</ul>
+<div class="guide-note">慣れてきたら、llama.cppなどのコマンドライン環境へ移行する選択肢もあります。まずはLM Studioで動かしてみて、物足りなくなってからで十分です。</div>
 </div>
 </details>
 </section>
