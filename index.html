@@ -39,10 +39,12 @@ Clout Oops Family 概要（このページの内容の要約）
   「Advanced settings」画面で「Turn on Developer Mode」をオンにすること
   （「Start local LLM service on login」は任意）、画面上部の
   「Select a model to load」からモデルを読み込むこと、左サイドバーの
-  「Model Server」からDeveloper欄の「Local Server」を開き、画面上部の
-  「Status」トグルをオンにしてRunningにすること（「Reachable at:
-  http://127.0.0.1:1234」の表示と、「Loaded Models」でのREADY表示を確認。
-  接続できない場合は「Server Settings」でCORS関連の設定を確認）、API設定への
+  「Model Server」からDeveloper欄の「Local Server」を開き、「Server
+  Settings」の「Enable CORS」をオンにすること（既定オフで、オフだと
+  ブラウザから接続できずFailed to fetchになるため必須。オンにした後は
+  「Status」トグルでサーバーを再起動）、画面上部の「Status」トグルを
+  オンにしてRunningにすること（「Reachable at: http://127.0.0.1:1234」
+  の表示と、「Loaded Models」でのREADY表示を確認）、API設定への
   入力値（http://127.0.0.1:1234/v1/chat/completions、モデル詳細の
   「API Model Identifier」の値（例：google/gemma-4-e4b）、dummyキー）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
@@ -432,9 +434,10 @@ footer.usage li{margin-bottom:4px}
 <li><b>モデルを読み込む。</b><br>
 セットアップが終わるとメイン画面が開きます。画面上部にある「Select a model to load」という欄をクリックし、ダウンロード済みのモデルを選んで読み込んでください。読み込みが完了するまで少し待ちます。</li>
 <li><b>ローカルサーバーを起動する。</b><br>
-左サイドバーの「Model Server」を開き、左下のDeveloper欄にある「Local Server」を選んでください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。起動ボタンは分かりにくい場所にあります。画面上部の「Status: Stopped」と書かれた部分の右にあるトグルをオンにしてください。「Status: Running」に変わり、その下に「Reachable at: http://127.0.0.1:1234」と表示されれば起動完了です。
-<br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。モデル名をクリックすると右側にモデル詳細が開き、「API Model Identifier」の欄に <code>google/gemma-4-e4b</code> のような識別子が表示されます。次の手順で使うので控えてください。
-<br>後で接続できない場合は、画面上部の「Server Settings」ボタンを開き、CORS関連の設定が有効になっているか確認してください。このページはブラウザから直接接続するため、CORSが無効だと届きません。</li>
+左サイドバーの「Model Server」を開き、左下のDeveloper欄にある「Local Server」を選んでください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。
+<br>まず、画面上部の「Server Settings」ボタンを開き、「Enable CORS」をオンにしてください。これは必須の手順です。CORSは既定でオフになっており、オフのままだとブラウザからの接続がブロックされ、このページでは「Failed to fetch」というエラーになります。すでにサーバーが起動している場合は、設定を反映するために、後述の「Status」トグルを一度オフにしてからオンに戻し、サーバーを再起動してください。
+<br>次にサーバーを起動します。起動ボタンは分かりにくい場所にあります。画面上部の「Status: Stopped」と書かれた部分の右にあるトグルをオンにしてください。「Status: Running」に変わり、その下に「Reachable at: http://127.0.0.1:1234」と表示されれば起動完了です。
+<br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。モデル名をクリックすると右側にモデル詳細が開き、「API Model Identifier」の欄に <code>google/gemma-4-e4b</code> のような識別子が表示されます。次の手順で使うので控えてください。</li>
 </atem:invoke>
 </atem:function_calls>
 <li><b>このページのAPI設定に入力する。</b><br>
@@ -451,7 +454,7 @@ footer.usage li{margin-bottom:4px}
 <ul>
 <li>入力は自分のPCの中だけで処理され、外部に送信されません。API利用料もかかりません。</li>
 <li>生成速度はGPUとモデルサイズで変わります。大きいモデルほど文章は良くなりやすい一方、応答は遅くなります。生成中は経過秒数が表示され、キャンセルもできます。</li>
-<li>うまくいかないときは、次の点を確認してください：画面上部の「Status」が「Running」になっているか、「Loaded Models」にモデルが「READY」と表示されているか、エンドポイントのポート番号（標準は <code>1234</code>）が「Reachable at」の表示と合っているか、モデル名が「API Model Identifier」の値と一致しているか、「Server Settings」でCORS関連の設定が有効になっているか。</li>
+<li>うまくいかないときは、次の点を確認してください：画面上部の「Status」が「Running」になっているか、「Server Settings」の「Enable CORS」がオンになっているか（オンにした後は「Status」トグルでサーバーを再起動してください）、「Loaded Models」にモデルが「READY」と表示されているか、エンドポイントのポート番号（標準は <code>1234</code>）が「Reachable at」の表示と合っているか、モデル名が「API Model Identifier」の値と一致しているか。</li>
 </ul>
 <div class="guide-note">慣れてきたら、llama.cppなどのコマンドライン環境へ移行する選択肢もあります。まずはLM Studioで動かしてみて、物足りなくなってからで十分です。</div>
 </div>
@@ -838,7 +841,7 @@ if((signal && signal.aborted) || (err && err.name==="AbortError")){
 status.textContent = "キャンセルしました。もう一度「驚かせる」を押すと再開できます。";
 return;
 }
-status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。疑似AIデモに切り替えるとキーなしで試せます。";
+status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。LM Studioの場合は「Server Settings」の「Enable CORS」をオンにして、サーバーを再起動してください。疑似AIデモに切り替えるとキーなしで試せます。";
 });
 }
 function abortError(){
