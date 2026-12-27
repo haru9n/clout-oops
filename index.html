@@ -50,7 +50,9 @@ Clout Oops Family 概要（このページの内容の要約）
   ブラウザから接続できずFailed to fetchになるため必須。オンにした後は
   「Status」トグルでサーバーを再起動）、画面上部の「Status」トグルを
   オンにしてRunningにすること（「Reachable at: http://127.0.0.1:1234」
-  の表示と、「Loaded Models」でのREADY表示を確認）、API設定への
+  の表示と、「Loaded Models」でのREADY表示を確認）、手順6冒頭で操作場所が
+  LM Studioからこのページへ切り替わることと、LM Studioは起動したままに
+  することの明記、API設定への
   入力値（http://127.0.0.1:1234/v1/chat/completions、モデル詳細の
   「API Model Identifier」の値（例：google/gemma-4-e4b）、dummyキー）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
@@ -418,7 +420,7 @@ footer.usage li{margin-bottom:4px}
 <details class="settings" id="lmstudioGuide" open>
 <summary><span>🖥 自分のPCのLLMで動かす（LM Studio編）</span><span>開く ▾</span></summary>
 <div class="guide-body">
-<p>疑似AIデモは雰囲気をつかむためのもので、文章の面白さは実モデルで動かしたときに一段上がります。特にSponnetは差が分かりやすいです。ここでは、コマンドラインを使わず、画面操作だけで自分のPCのLLMにつなぐ方法を説明します。VRChatのPCVR用に買ったPCであれば、GPUの性能はおおむね足ります。まずはこの形が一番手軽です。</p>
+<p>疑似AIデモは雰囲気をつかむためのもので、文章の面白さは実モデルで動かしたときに一段上がります。特にSponnetは差が分かりやすいです。ここでは、コマンドラインを使わず、画面操作だけで自分のPCのLLMにつなぐ方法を説明します。手順1〜5はLM Studioでの操作で、手順6以降はこのページでの操作に切り替わります。VRChatのPCVR用に買ったPCであれば、GPUの性能はおおむね足ります。まずはこの形が一番手軽です。</p>
 <ol class="guide-steps">
 <li><b>LM Studioをインストールする。</b><br>
 <a href="https://lmstudio.ai/download" target="_blank" rel="noopener">LM Studio公式ダウンロードページ（lmstudio.ai/download）</a>で、「Download LM Studio」と書かれたボタンから、自分のOS向けのインストーラーをダウンロードしてインストールしてください。LM Studioのインストールとローカルモデルの利用に、アカウント登録やログインは不要です。登録を求める画面が出ても、スキップして進めてください。
@@ -443,7 +445,8 @@ footer.usage li{margin-bottom:4px}
 <br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。モデル名をクリックすると右側にモデル詳細が開き、「API Model Identifier」の欄に <code>google/gemma-4-e4b</code> のような識別子が表示されます。次の手順で使うので控えてください。</li>
 </atem:invoke>
 </atem:function_calls>
-<li><b>このページのAPI設定に入力する。</b><br>
+<li><b>このページのAPI設定に入力する（ここからこのページでの操作）。</b><br>
+<b>ここからは操作場所が切り替わります。</b>手順5まではLM Studioでの操作でしたが、手順6以降はLM Studioではなく、このページでの操作です。LM Studioは起動したままにしてください。<br>
 上の「API設定」を開き、次の値を入れて「設定を保存する」を押してください。そのあと、エンジン切替で「自分のAPIキー」を選びます。
 <div class="guide-values"><dl>
 <dt>エンドポイント</dt><dd><code>http://127.0.0.1:1234/v1/chat/completions</code></dd>
