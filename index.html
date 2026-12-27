@@ -1,0 +1,769 @@
+<!doctype html>
+<!--
+Clout Oops Family 概要（このページの内容の要約）
+
+- 本ページは、入力の事実・数値・固有名詞を原文のまま保ち、リアクションだけを過剰に盛る
+  非公式パロディのジョークAI「Clout Oops Family」の単一HTMLページである。
+- AnthropicおよびClaudeとは無関係であり、提携・推奨を受けたものではない。
+  モデル名（Oops / Fibble / Sponnet / Hypeku / Mythype）はパロディ上の架空の名称である。
+- ページ内の料金表・ベンチマーク数値は発表ページ風の演出であり、架空の表示である。
+  実際の課金・登録・購入要素はない（実APIモード利用時のみ、訪問者自身のAPI利用料が
+  各接続先の規約に従って発生しうる）。
+- 使い方：話題や出来事をテキスト欄に入力し、5つのモードから1つを選び、
+  「驚かせる」ボタンを押すと結果カードが表示される。結果は「本文をコピー（X投稿用）」
+  ボタンでコピーできる。
+- 5モードの概要：
+  Oops 5.6（驚き屋投稿風に過剰に驚く）／Fibble 5.2（大仰に驚き、最後に根拠のない
+  「教訓：」で締める）／Sponnet 5.6（案件・ステマ風の過剰な称賛文）／
+  Hypeku（5・7・5の俳句1句のみ）／Mythype（創世神話・予言風の語り直し）。
+- 疑似AIデモ（初期状態）：生成はブラウザ内で完結し、入力が外部へ送信されることはない。
+  APIキーも登録も不要である。
+- 自分のAPIキー（実APIモード）：OpenAI互換の /v1/chat/completions 形式の接続先を
+  訪問者自身が「API設定」で指定する方式である。入力文はブラウザからその接続先へ直接
+  送信される。APIキーはこのブラウザのlocalStorageにのみ保存され、ページ運営者へは
+  送られない。接続先側でCORSが許可されている必要がある。
+- ローカルLLM（llama-serverなど）への接続例：エンドポイントに
+  http://127.0.0.1:8080/v1/chat/completions のように自分のサーバーのアドレスと
+  ポートを入れる（ポートは起動時の設定に合わせる）。モデル名はサーバーの
+  /v1/models で確認できる名前を入れる。キーが不要なサーバーでは、APIキー欄に
+  dummy などのダミー文字列を入れる（キー欄が空だと送信されない）。
+  ブラウザがローカルネットワークへの接続許可を求める場合があり、その場合は
+  許可しないと自分のPCのサーバーへ届かない。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23ffd91a'/%3E%3Ctext x='50' y='74' font-size='66' font-weight='900' text-anchor='middle' font-family='sans-serif' fill='%2316130a'%3E!%3C/text%3E%3C/svg%3E">
+<title>Clout Oops（非公式パロディ）— 事実は盛らない、驚きだけ盛るジョークAI</title>
+<meta name="description" content="Clout Oops Familyは非公式パロディのジョークAIです。入力の事実・数値・固有名詞は原文のまま保ち、リアクションだけを過剰に盛ります。AnthropicおよびClaudeとは関係がありません。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Clout Oops（非公式パロディ）— 事実は盛らない、驚きだけ盛るジョークAI">
+<meta property="og:description" content="入力は正確に理解し、リアクションだけ過剰にする驚き屋風刺のジョークAI。非公式パロディであり、AnthropicおよびClaudeとは関係がありません。">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Clout Oops（非公式パロディ）— 事実は盛らない、驚きだけ盛るジョークAI">
+<meta name="twitter:description" content="入力は正確に理解し、リアクションだけ過剰にする驚き屋風刺のジョークAI。非公式パロディであり、AnthropicおよびClaudeとは関係がありません。">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Clout Oops Family",
+  "description": "入力の事実・数値・固有名詞は原文のまま保ち、リアクションだけを過剰に盛る非公式パロディのジョークAIです。AnthropicおよびClaudeとは関係がありません。ページ内の料金表・ベンチマークは演出であり、課金や登録はありません。疑似AIデモはブラウザ内で完結し、入力を外部送信しません。実APIモードでは、訪問者自身が設定したOpenAI互換APIの接続先へ入力が送信されます。",
+  "applicationCategory": "EntertainmentApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": "ja",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "JPY"
+  },
+  "featureList": [
+    "Oops 5.6: 驚き屋投稿風に過剰に驚くモード",
+    "Fibble 5.2: 大仰に驚き、根拠のない教訓で締めるモード",
+    "Sponnet 5.6: 案件・ステマ風の過剰な称賛文モード",
+    "Hypeku: 5・7・5の俳句1句のみのモード",
+    "Mythype: 創世神話・予言風に語り直すモード",
+    "疑似AIデモ: ブラウザ内完結で外部送信なし",
+    "実APIモード: 訪問者自身が設定するOpenAI互換API接続（ローカルLLM可）"
+  ]
+}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Shippori+Mincho:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#fffdf4; --panel:#ffffff; --ink:#16130a; --muted:#6b6455; --line:#16130a;
+--yellow:#ffd91a; --yellow-soft:#fff3a6; --red:#ff4b2e; --teal:#0e7c6b; --teal-soft:#d9f2ec;
+--blue:#2b4eff; --pink:#ff7ab8; --shadow:6px 6px 0 #16130a; --radius:18px;
+color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark){
+:root{ --bg:#131109; --panel:#1e1b12; --ink:#fff8dc; --muted:#b8b09a; --line:#fff8dc; --yellow-soft:#3a3312; --teal-soft:#12332d; --shadow:6px 6px 0 #000;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(620px 420px at 10% -40px,rgba(168,85,247,.30),transparent 62%),radial-gradient(720px 480px at 92% 260px,rgba(59,130,246,.24),transparent 62%),radial-gradient(560px 460px at 50% 1150px,rgba(236,72,153,.15),transparent 62%),var(--bg);color:var(--ink);font-family:"Zen Kaku Gothic New",system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+button,select,input,textarea{font:inherit}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px 64px}
+/* ---------- hero ---------- */
+.hero{position:relative;border-bottom:3px solid rgba(255,255,255,.35);background:linear-gradient(125deg,#7c3aed 0%,#4f46e5 38%,#2563eb 68%,#06b6d4 100%);color:#fff;margin:0 -18px;padding:38px 18px 0;overflow:hidden;box-shadow:0 24px 60px rgba(76,29,149,.35)}
+.hero::before{content:"✨";position:absolute;top:26px;right:7%;font-size:32px;animation:floaty 5s ease-in-out infinite;pointer-events:none}
+.hero::after{content:"✦ ✨ ✦";position:absolute;bottom:70px;right:14%;font-size:17px;opacity:.9;animation:floaty 7s ease-in-out infinite reverse;pointer-events:none}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(9deg)}}
+@media (prefers-reduced-motion: reduce){.hero::before,.hero::after{animation:none}}
+.hero-inner{max-width:1044px;margin:0 auto}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:12px;letter-spacing:.14em;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.55);backdrop-filter:blur(8px);box-shadow:0 4px 18px rgba(30,10,80,.3)}
+.badge.light{background:rgba(255,255,255,.92);color:#6d28d9;border:1px solid #fff}
+.hero h1{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(52px,11vw,104px);line-height:.98;margin:0;letter-spacing:-.02em;color:#fff;text-shadow:0 6px 30px rgba(30,10,80,.45)}
+.hero h1 .oops{background:linear-gradient(92deg,#f0abfc 0%,#fde68a 48%,#67e8f9 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.catch{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(22px,4.6vw,38px);line-height:1.35;margin:20px 0 6px}
+.catch em{font-style:normal;background:#fff;color:#6d28d9;padding:0 10px;border-radius:6px;white-space:nowrap;box-shadow:0 4px 16px rgba(30,10,80,.35)}
+.hero p.lead{font-size:16px;font-weight:500;max-width:660px;margin:10px 0 22px;color:rgba(255,255,255,.94)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;padding-bottom:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:3px solid var(--line);border-radius:999px;padding:10px 22px;font-weight:900;text-decoration:none;cursor:pointer;background:var(--panel);color:var(--ink);box-shadow:4px 4px 0 var(--line);transition:transform.12s, box-shadow.12s;font-size:15px}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--line)}
+.btn.primary{background:#16130a;color:#ffd91a;border-color:#16130a;box-shadow:4px 4px 0 #ff4b2e}
+.btn.red{background:var(--red);color:#fff}
+.hero .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.65);box-shadow:0 8px 24px rgba(30,10,80,.35);backdrop-filter:blur(8px)}
+.hero .btn.primary{background:#fff;color:#6d28d9;border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 12px 32px rgba(219,39,119,.5)}
+.marquee{border-top:1px solid rgba(255,255,255,.4);background:linear-gradient(90deg,#312e81,#7c3aed,#db2777,#2563eb,#312e81);color:#fff;overflow:hidden;white-space:nowrap;margin:0 -18px}
+.marquee div{display:inline-block;padding:8px 0;font-weight:900;font-size:13px;letter-spacing:.14em;animation:mq 26s linear infinite}
+@keyframes mq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion: reduce){.marquee div{animation:none}}
+/* ---------- sections ---------- */
+section{margin-top:52px}
+.sec-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+.sec-head h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:clamp(26px,5vw,36px);margin:0;line-height:1.2}
+.kicker{font-size:11px;font-weight:900;letter-spacing:.34em;text-transform:uppercase;background:linear-gradient(90deg,#7c3aed,#2563eb,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent;margin:0 0 10px}
+.sec-head .num{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:10px;padding:2px 10px;font-size:15px;box-shadow:0 4px 14px rgba(124,58,237,.45)}
+.sec-sub{color:var(--muted);font-weight:500;margin:0 0 20px;max-width:680px}
+/* model family */
+.family{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.model-card{border:1px solid rgba(124,58,237,.4);border-radius:24px;background:linear-gradient(165deg,rgba(255,255,255,.88),rgba(237,233,254,.55));backdrop-filter:blur(10px);padding:18px;box-shadow:0 10px 30px rgba(124,58,237,.18);cursor:pointer;text-align:left;width:100%;color:var(--ink);transition:transform .18s ease,box-shadow .18s ease}
+@media (prefers-color-scheme: dark){.model-card{background:linear-gradient(165deg,rgba(76,29,149,.55),rgba(30,27,75,.6))}}
+.model-card:hover{transform:scale(1.03);box-shadow:0 16px 42px rgba(37,99,235,.32)}
+@media (prefers-reduced-motion: reduce){.model-card{transition:none}.model-card:hover{transform:none}}
+.model-card[aria-pressed="true"]{background:linear-gradient(135deg,#7c3aed,#2563eb 60%,#0891b2);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 18px 44px rgba(124,58,237,.5)}
+.model-card .micon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:linear-gradient(135deg,#a855f7,#3b82f6);box-shadow:0 6px 16px rgba(124,58,237,.45);margin-bottom:10px}
+.model-card .mname{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:19px;line-height:1.25}
+.model-card .mtag{font-size:11px;font-weight:900;letter-spacing:.12em;color:#7c3aed}
+.model-card[aria-pressed="true"] .mtag{color:#fde68a}
+.model-card p{font-size:13px;margin:8px 0 0;line-height:1.6;font-weight:500}
+.model-card .speed{margin-top:10px;font-size:12px;font-weight:900}
+/* playground */
+.play{border:3px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden}
+.play-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:3px solid var(--line);background:var(--teal-soft)}
+.play-head.now{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:18px}
+.engine-toggle{display:flex;border:2.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--panel)}
+.engine-toggle button{border:0;background:transparent;padding:8px 16px;font-weight:900;cursor:pointer;color:var(--ink);min-height:40px}
+.engine-toggle button[aria-pressed="true"]{background:var(--ink);color:var(--yellow)}
+.play-body{padding:18px}
+label.flabel{display:block;font-weight:900;font-size:13px;letter-spacing:.06em;margin-bottom:8px}
+textarea#inputText{width:100%;border:3px solid var(--line);border-radius:14px;padding:14px;font-size:16px;line-height:1.7;background:var(--bg);color:var(--ink);resize:vertical;min-height:96px}
+textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
+.examples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{border:2.5px solid var(--line);background:var(--yellow-soft);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px}
+.chip:hover{background:var(--yellow)}
+.play-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:14px}
+.btn.big{font-size:17px;padding:12px 30px}
+.hint{font-size:12.5px;color:var(--muted);font-weight:500}
+/* result */
+#resultArea{margin-top:22px;display:none}
+#resultArea.show{display:block}
+.share-card{border:3px solid var(--line);border-radius:20px;overflow:hidden;background:var(--panel);box-shadow:var(--shadow)}
+.sc-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;background:#16130a;color:#ffd91a;padding:12px 18px}
+.sc-top.sc-model{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:17px}
+.sc-top.sc-ver{font-size:11px;font-weight:900;letter-spacing:.12em;border:1.5px solid #ffd91a;border-radius:999px;padding:3px 10px}
+.sc-body{padding:18px}
+.sc-input{font-size:13px;color:var(--muted);font-weight:700;border-bottom:2px dashed var(--line);padding-bottom:12px;margin-bottom:14px;word-break:break-word}
+.block{margin-bottom:16px}
+.block.blabel{display:inline-block;font-weight:900;font-size:12px;letter-spacing:.1em;padding:3px 10px;border-radius:6px;border:2px solid var(--line);margin-bottom:8px}
+.blabel.fact{background:var(--teal);color:#fff}
+.blabel.hype{background:var(--red);color:#fff}
+.block p{margin:0;font-size:16.5px;font-weight:500;white-space:pre-line}
+.block.hype-block p{font-weight:700}
+.lesson{font-family:"Shippori Mincho",serif;font-weight:800;font-size:17px;border-top:2px dashed var(--line);padding-top:12px;margin-top:4px}
+.pr-note{font-size:13px;color:var(--muted);font-weight:700;margin-top:10px}
+.haiku{font-family:"Shippori Mincho",serif;font-weight:800;font-size:clamp(24px,6vw,34px);line-height:1.9;text-align:center;padding:10px 0 4px;letter-spacing:.06em}
+.myth{font-family:"Shippori Mincho",serif;font-weight:600;font-size:17px;line-height:2}
+/* gap meter */
+.gapbox{border:3px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--yellow-soft);color:#16130a}
+@media (prefers-color-scheme: dark){.gapbox{color:var(--ink)}}
+.gap-nums{display:flex;flex-wrap:wrap;gap:16px;align-items:baseline;font-weight:900}
+.gap-nums.big{font-family:"Zen Maru Gothic",sans-serif;font-size:34px;color:var(--red);line-height:1}
+.meter{height:16px;border:2.5px solid var(--line);border-radius:999px;background:#fff;overflow:hidden;margin-top:10px}
+.meter i{display:block;height:100%;background:repeating-linear-gradient(45deg,var(--red) 0 10px,#ff7a5c 10px 20px);width:0;transition:width.7s cubic-bezier(.2,.9,.3,1.2)}
+@media (prefers-reduced-motion: reduce){.meter i{transition:none}}
+.gap-scale{display:flex;justify-content:space-between;font-size:11px;font-weight:900;color:var(--muted);margin-top:4px}
+.verify{margin-top:12px;font-size:13px;font-weight:700;display:flex;gap:8px;align-items:flex-start}
+.verify.ok{color:var(--teal)}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.status{font-size:13.5px;font-weight:700;min-height:1.4em;margin-top:10px}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.chip:disabled{opacity:.55;cursor:wait}
+/* generating */
+#generatingArea{margin-top:22px;display:none;border:3px solid var(--line);border-radius:20px;background:var(--yellow-soft);color:#16130a;padding:28px 18px;text-align:center}
+@media (prefers-color-scheme: dark){#generatingArea{color:var(--ink)}}
+#generatingArea.show{display:block}
+.gen-spinner{width:38px;height:38px;margin:0 auto 14px;border-radius:50%;border:5px solid rgba(127,127,127,.35);border-top-color:var(--red);animation:genspin .8s linear infinite}
+@keyframes genspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.gen-spinner{animation:none}}
+.gen-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;line-height:1.4}
+.gen-elapsed{font-size:15px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+.gen-elapsed b{font-size:22px}
+/* settings */
+details.settings{border:3px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);margin-top:22px}
+details.settings summary{cursor:pointer;font-weight:900;padding:14px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
+details.settings summary::-webkit-details-marker{display:none}
+.settings-body{padding:0 18px 18px;border-top:2px dashed var(--line)}
+.settings-body.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media(min-width:640px){.settings-body.grid{grid-template-columns:1fr 1fr}}
+.settings-body input[type="text"],.settings-body input[type="password"]{width:100%;border:2.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14px}
+.settings-body label{font-size:13px;font-weight:900;display:block}
+.settings-body label span{display:block;margin-bottom:5px}
+.privacy{font-size:13px;background:var(--teal-soft);border-radius:10px;padding:12px 14px;margin-top:14px;font-weight:500}
+.api-guide{font-size:13.5px;font-weight:500;margin-top:16px;line-height:1.75}
+.api-guide h4{font-family:"Zen Maru Gothic",sans-serif;font-size:14.5px;margin:18px 0 6px}
+.api-guide h4:first-child{margin-top:0}
+.api-guide p{margin:0 0 8px}
+.api-guide ul,.api-guide ol{margin:0 0 8px;padding-left:1.4em}
+.api-guide li{margin-bottom:4px}
+.api-guide code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:var(--bg);border:1.5px solid var(--line);border-radius:6px;padding:1px 6px;word-break:break-all}
+/* benchmark + pricing */
+.two-col{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:760px){.two-col{grid-template-columns:1.2fr.8fr}}
+.panel{border:1px solid rgba(124,58,237,.35);border-radius:24px;background:linear-gradient(170deg,rgba(255,255,255,.88),rgba(239,246,255,.6));backdrop-filter:blur(10px);box-shadow:0 14px 36px rgba(37,99,235,.16);padding:20px}
+@media (prefers-color-scheme: dark){.panel{background:linear-gradient(170deg,rgba(76,29,149,.45),rgba(23,23,60,.55))}}
+.panel h3{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;margin:0 0 12px;font-size:19px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;letter-spacing:.06em}
+td.score{font-weight:900;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.us td{background:linear-gradient(90deg,rgba(168,85,247,.20),rgba(59,130,246,.20));font-weight:700}
+.price-big{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:44px;line-height:1;background:linear-gradient(90deg,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.panel ul{margin:10px 0 0;padding-left:2px;list-style:none;font-size:14px;font-weight:500}
+.panel ul li::before{content:"✨ "}
+.note{font-size:12.5px;color:var(--muted);font-weight:500;margin-top:10px}
+/* how */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{border:1px solid rgba(124,58,237,.35);border-radius:24px;background:linear-gradient(170deg,rgba(255,255,255,.88),rgba(245,243,255,.6));backdrop-filter:blur(10px);padding:18px;box-shadow:0 12px 30px rgba(124,58,237,.15)}
+@media (prefers-color-scheme: dark){.step{background:linear-gradient(170deg,rgba(76,29,149,.45),rgba(23,23,60,.55))}}
+.step .n{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:28px;background:linear-gradient(90deg,#7c3aed,#db2777);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step h3{margin:4px 0 6px;font-size:16px}
+.step p{margin:0;font-size:13.5px;color:var(--muted);font-weight:500}
+/* footer */
+footer{margin-top:64px;border:3px solid var(--line);border-radius:var(--radius);background:var(--panel);padding:22px;box-shadow:var(--shadow)}
+footer.fname{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px}
+footer p{font-size:13.5px;font-weight:500;margin:8px 0 0}
+footer.disclaimer{border:2.5px dashed var(--red);border-radius:12px;padding:12px 14px;font-weight:700;margin-top:14px;font-size:14px}
+footer.usage{margin-top:18px;border-top:2px dashed var(--line);padding-top:14px}
+footer.usage h2{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:16px;margin:0 0 8px}
+footer.usage ol,footer.usage ul{margin:0 0 8px;padding-left:1.4em;font-size:13.5px;font-weight:500}
+footer.usage li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HERO -->
+<header class="hero">
+<div class="hero-inner">
+<div class="badge-row">
+<span class="badge">✨ Oops 5.6 &amp; Sponnet 5.6 同時リリース ✨</span>
+<span class="badge light">🚀 全5モデル同時発表</span>
+<span class="badge light">💎 課金なし・登録なし</span>
+</div>
+<h1>Clout<br><span class="oops">Oops</span> Family</h1>
+<p class="catch">驚きは盛る。<em>事実は盛らない。</em></p>
+<p class="lead">これは、単なるジョークAIではありません。Clout Oops Familyは、革新的なハイプ生成テクノロジーとシームレスな驚き体験を融合させ、あなたの日常の可能性を解き放つ、次世代のエンターテインメント・エコシステムです。今回、Oops 5.6とSponnet 5.6が同時リリースされました。価格は¥0のまま据え置き。100万トークンの文脈を理解した上で驚く、革新的な驚き体験が、ここにあります。入力の内容は、正確に理解します。数値も、固有名詞も、原文のまま一切改変しません。そのうえで、リアクションだけが、異常なまでに大げさです。私たちは今日、驚きの未来への扉を開きます。</p>
+<div class="hero-cta">
+<a class="btn primary" href="#playground">✨ 今すぐ驚かせる</a>
+<a class="btn" href="#family">🚀 モデルファミリーを見る</a>
+</div>
+</div>
+<div class="marquee" aria-hidden="true"><div>OOPS 5.6 ✦ PARADIGM SHIFT ✦ GAME CHANGER ✦ 時代の転換点 ✦ SYNERGY ✦ 過言ではない ✦ ECOSYSTEM ✦ HYPE GAP +8 ✦ DISRUPTION ✦ 事実は盛らない ✦ NEXT-GEN ✦ OOPS 5.6 ✦ PARADIGM SHIFT ✦ GAME CHANGER ✦ 時代の転換点 ✦ SYNERGY ✦ 過言ではない ✦ ECOSYSTEM ✦ HYPE GAP +8 ✦ DISRUPTION ✦ 事実は盛らない ✦ NEXT-GEN ✦&nbsp;</div></div>
+</header>
+
+<!-- FAMILY -->
+<section id="family">
+<p class="kicker">✦ The Model Family ✦</p>
+<div class="sec-head"><span class="num">01</span><h2>次世代モデルファミリー</h2></div>
+<p class="sec-sub">文学っぽい名前の偉いモデルたちに敬意を表しつつ、全部もじりました。それは、オマージュであると同時に、イノベーションへの挑戦でもあります。各モデルは固有の出力形式を持ち、あなたの日常に革命的な驚きをもたらす羅針盤となるでしょう。カードを選ぶと、そのまま下のチャットにシームレスにセットされます。</p>
+<div class="family" id="familyGrid"></div>
+</section>
+
+<!-- PLAYGROUND -->
+<section id="playground">
+<p class="kicker">✦ Playground ✦</p>
+<div class="sec-head"><span class="num">02</span><h2>驚かせてみる</h2></div>
+<p class="sec-sub">どんな些細な入力でも大丈夫です。むしろ些細なほど Hype Gap が伸びて面白くなります。</p>
+
+<div class="play">
+<div class="play-head">
+<span class="now" id="nowModel">Clout Oops 5.6</span>
+<div class="engine-toggle" role="group" aria-label="エンジン切替">
+<button type="button" id="engDemo" aria-pressed="true">疑似AIデモ</button>
+<button type="button" id="engApi" aria-pressed="false">自分のAPIキー</button>
+</div>
+</div>
+<div class="play-body">
+<label class="flabel" for="inputText">驚かせたい出来事・ニュース・日常の一コマ</label>
+<textarea id="inputText" placeholder="例：近所のパン屋が水曜も営業するようになりました。">新しいLLMが発表されました。従来より推論速度が20%向上しています。</textarea>
+<div class="examples" id="examples"></div>
+<div class="play-actions">
+<button type="button" class="btn red big" id="runBtn">驚かせる</button>
+<span class="hint" id="engineHint">疑似AIデモ：サーバーもキーも不要で、このブラウザの中だけで生成します。</span>
+</div>
+
+<div id="generatingArea" role="status" aria-live="polite">
+<div class="gen-spinner" aria-hidden="true"></div>
+<div class="gen-title"><span id="genModel">Clout Oops 5.6</span> が生成中…</div>
+<div class="gen-elapsed">経過 <b id="genSeconds">0</b> 秒</div>
+</div>
+
+<div id="resultArea" aria-live="polite">
+<div class="share-card" id="shareCard">
+<div class="sc-top"><span class="sc-model" id="scModel">Clout Oops 5.6</span><span class="sc-ver">HYPE CERTIFIED</span></div>
+<div class="sc-body">
+<div class="sc-input" id="scInput"></div>
+<div id="scBlocks"></div>
+<div class="gapbox">
+<div class="gap-nums">
+<span>重要度 <b id="gapImp">3</b>/10</span>
+<span>驚き <b>10</b>/10</span>
+<span>Hype Gap <span class="big" id="gapScore">+7</span></span>
+</div>
+<div class="meter"><i id="gapMeter"></i></div>
+<div class="gap-scale"><span>妥当な反応</span><span>完全に驚き屋</span></div>
+<div class="verify" id="verifyLine"></div>
+</div>
+</div>
+</div>
+<div class="result-actions">
+<button type="button" class="btn primary" id="copyBtn">本文をコピー（X投稿用）</button>
+<button type="button" class="btn" id="againBtn">もう一度盛る</button>
+</div>
+</div>
+<p class="status" id="statusLine" role="status"></p>
+</div>
+</div>
+
+<details class="settings" id="apiSettings">
+<summary><span>⚙ API設定（任意・上級者向け）</span><span>開く ▾</span></summary>
+<div class="settings-body">
+<div class="grid">
+<label><span>エンドポイント（OpenAI互換）</span><input type="text" id="apiEndpoint" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label>
+<label><span>モデル名</span><input type="text" id="apiModel" value="qwen/qwen3.8-27b" autocomplete="off"></label>
+<label style="grid-column:1/-1"><span>APIキー</span><input type="password" id="apiKey" placeholder="gsk_… など、ご自身のキー" autocomplete="off"></label>
+</div>
+<div class="privacy">🔒 <b>キーの扱いについて：</b>入力したAPIキーは<b>このブラウザのlocalStorageにのみ</b>保存され、送信先は上記で指定した接続先だけです。このページの運営者にキーが送られることはありません。共有端末では使用後に欄を空にして保存し直してください。</div>
+<div class="api-guide">
+<h4>モードと入力の送信先</h4>
+<ul>
+<li><b>疑似AIデモ</b>（初期状態）：生成はブラウザ内で完結し、入力が外部へ送信されることはありません。キーも登録も不要です。</li>
+<li><b>自分のAPIキー</b>（実APIモード）：入力文は、ここで設定した接続先へブラウザから直接送信されます。送信先の利用規約・料金・データの扱いは、その接続先の条件に従います。</li>
+</ul>
+<h4>接続できるAPI</h4>
+<p>OpenAI互換の <code>/v1/chat/completions</code> 形式で応答するAPIであれば接続できます。クラウドのAPIサービスでも、自分のPCで動かすローカルLLMでも構いません。ブラウザから直接呼ぶため、接続先側でCORSが許可されている必要があります。</p>
+<h4>ローカルLLM（llama-serverなど）につなぐ場合</h4>
+<ol>
+<li>エンドポイントに <code>http://127.0.0.1:8080/v1/chat/completions</code> のように、自分のサーバーのアドレスとポートを入れてください（ポート番号は起動時の設定に合わせてください）。</li>
+<li>モデル名は、サーバーの <code>/v1/models</code> で確認できる名前を入れてください。</li>
+<li>キーが不要なサーバーでは、APIキー欄に <code>dummy</code> などの適当な文字列を入れてください（このページはキー欄が空だと送信しません）。</li>
+<li>生成時にブラウザが「ローカルネットワークへの接続」を許可するか尋ねてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。</li>
+</ol>
+<p>ローカルLLMの場合、入力の送信先は自分のPCの中だけです。応答まで時間がかかるモデルでは、生成中の経過秒数が表示されます。</p>
+</div>
+<div class="play-actions">
+<button type="button" class="btn" id="saveApiBtn">設定を保存する</button>
+<span class="hint" id="saveApiStatus"></span>
+</div>
+</div>
+</details>
+</section>
+
+<!-- HOW -->
+<section>
+<p class="kicker">✦ How It Works ✦</p>
+<div class="sec-head"><span class="num">03</span><h2>盛り方の仕組み</h2></div>
+<p class="sec-sub">先行する驚き屋ツールとの違いは、正確さです。入力の事実はそのまま固定して、盛るのは反応だけに絞っています。それが、私たちの揺るぎない哲学であり、未来への約束です。</p>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>🔒 事実を固定する</h3><p>入力から数値と固有名詞を抽出し、原文の表記のままとして保持。分数化も単位換算も再計算もしません。</p></div>
+<div class="step"><div class="n">2</div><h3>🚀 驚きだけ盛る</h3><p>飛躍は「意義づけ」と「歴史的評価」の方向だけ。新規のスペックや数値は捏造しません。水差し・留保も禁止です。</p></div>
+<div class="step"><div class="n">3</div><h3>📊 落差を採点する</h3><p>入力自体の重要度を正直に採点し、常に満点の驚きとの差を Hype Gap として表示。些細な入力ほど高得点です。</p></div>
+<div class="step"><div class="n">4</div><h3>✅ 照合して出す</h3><p>生成後に数値・固有名詞が原文と一致するか機械的にチェック。一致を確認できたものだけをカードにします。</p></div>
+<div class="step"><div class="n">5</div><h3>🛡️ 驚きすぎたらリダイレクト</h3><p>5.6で新搭載の驚き分類器が「これは驚きすぎる」と判断した依頼は、旧モデル Clout Oops 5.5 に自動でリダイレクトされます。私たちの驚きは、責任ある驚きです。それが、未来への揺るぎない約束です。</p></div>
+</div>
+</section>
+
+<!-- BENCHMARK / PRICE -->
+<section>
+<p class="kicker">✦ Benchmark &amp; Pricing ✦</p>
+<div class="sec-head"><span class="num">04</span><h2>Oops Benchmark &amp; 料金</h2></div>
+<p class="sec-sub">製品発表にはベンチマークと料金表が付きものなので、形だけ立派に用意しました。中身はジョークです。</p>
+<div class="two-col">
+<div class="panel">
+<h3>🏆 Oops Benchmark v1（自社調べ・雰囲気）</h3>
+<table>
+<tr><th>指標</th><th style="text-align:right">スコア</th></tr>
+<tr><td>些細な入力への大げささ</td><td class="score">98.6</td></tr>
+<tr><td>「過言ではない」使用頻度</td><td class="score">99.2</td></tr>
+<tr><td>事実の改変率（低いほど良い）</td><td class="score">0.0</td></tr>
+<tr><td>冷静さ</td><td class="score">0.4</td></tr>
+<tr><td>Slop Score（AIスロップ度）</td><td class="score">98.7</td></tr>
+<tr><td>グラデーション使用率</td><td class="score">100.0</td></tr>
+<tr><td>バズワード密度</td><td class="score">94.1</td></tr>
+<tr class="us"><td>総合驚き屋力 — Clout Oops 5.6</td><td class="score">S+</td></tr>
+</table>
+<p class="note">※ 数値は発表資料の体裁を整えるための演出です。実測ではありません（事実を盛らない主義なので明記します）。</p>
+</div>
+<div class="panel">
+<h3>💎 料金プラン</h3>
+<div class="price-big">¥0 <span style="font-size:16px">/ 永遠に</span></div>
+<ul>
+<li>全5モデルが使い放題です</li>
+<li>生成のたびに Hype Gap を採点</li>
+<li>結果はシェアカードとしてそのままコピーできます</li>
+<li>Oops 5.6 / Sponnet 5.6 へのアップグレードも ¥0 のまま据え置きです</li>
+<li>課金要素なし</li>
+<li>次世代の驚き体験が、ずっと無料で解き放たれます</li>
+</ul>
+<p class="note">実APIモードを使う場合のみ、ご自身のAPI利用料が各プロバイダの規約に従って発生します。</p>
+</div>
+</div>
+</section>
+
+<footer>
+<div class="fname">Clout Oops Family</div>
+<p>驚きは盛る。事実は盛らない。— 入力は正確に理解し、リアクションだけ過剰にする、驚き屋風刺のジョークAIです。</p>
+<p class="disclaimer">非公式パロディです。AnthropicおよびClaudeとは関係がなく、提携・推奨を受けたものではありません</p>
+<p>本ページの疑似AIデモはブラウザ内で完結し、入力テキストを外部送信しません。実APIモードを選んだ場合のみ、設定したエンドポイントへ入力が送信されます。</p>
+<div class="usage">
+<h2>使い方（要約）</h2>
+<ol>
+<li>「驚かせてみる」の入力欄に、話題や出来事を書きます（些細な内容ほど Hype Gap が伸びます）。</li>
+<li>モードを選びます：Oops 5.6（驚き屋投稿風）／Fibble 5.2（教訓締め）／Sponnet 5.6（案件風の称賛）／Hypeku（俳句1句）／Mythype（神話風の語り直し）。</li>
+<li>「驚かせる」を押すと結果カードが表示されます。「本文をコピー（X投稿用）」で本文とスコア行をコピーできます。</li>
+</ol>
+<ul>
+<li>疑似AIデモ（初期状態）は登録・課金・APIキー不要で、生成はブラウザ内で完結します。ページ内の料金表とベンチマーク数値は演出です。</li>
+<li>自分のAPIキー（実APIモード）を使う場合は、OpenAI互換APIの接続先を「API設定」で自分で指定します。入力はその接続先へ送信され、キーはこのブラウザのlocalStorageにのみ保存されます。llama-serverなどのローカルLLMにも接続できます（詳しくは「API設定」内の説明を参照）。</li>
+</ul>
+</div>
+</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ================= models ================= */
+var MODELS = [
+{id:"oops", name:"Clout Oops 5.6", icon:"🚀", tag:"✦ STANDARD / 主力モデル", desc:"次世代の驚き体験をシームレスに届ける、フラッグシップ・スタンダード。二層出力とHype Gapが、あなたの日常の可能性を解き放ちます。驚きすぎる依頼は新搭載の分類器が検出し、旧モデルOops 5.5へシームレスにリダイレクト。安全に、過剰に。迷ったら、まずこれです。", speed:"応答速度 ★★★☆☆ / 大げささ ★★★★★"},
+{id:"fibble", name:"Clout Fibble 5.2", icon:"📖", tag:"✦ FLAGSHIP / 旗艦モデル", desc:"寓話という名のイノベーション。過剰に驚いた末に、根拠のない壮大な「教訓：」で締めることで、人生の羅針盤となる一文をお届けします。", speed:"応答速度 ★★★☆☆ / 教訓の壮大さ ★★★★★"},
+{id:"sponnet", name:"Clout Sponnet 5.6", icon:"💎", tag:"✦ SPONSORED? / 案件風", desc:"案件・PR風の過剰な称賛文で、プロダクトの魅力を最大化します。締めの言い訳まで含めて、ひとつの揺るぎない世界観を構築するモデルです。", speed:"応答速度 ★★★★☆ / 案件感 ★★★★★"},
+{id:"hypeku", name:"Clout Hypeku", icon:"⚡", tag:"✦ FASTEST / 最速モデル", desc:"5・7・5。ただそれだけ。説明を削ぎ落とした先にある、究極に軽量な驚きの形。未来への扉は、俳句によって開かれます。", speed:"応答速度 ★★★★★ / 文字数 ★☆☆☆☆"},
+{id:"mythype", name:"Clout Mythype", icon:"🔮", tag:"✦ MYTHIC / 裏旗艦", desc:"入力を創世神話・予言のスケールで語り直す、限界を超えた限定モデル。あなたの日常は、神話へと生まれ変わります。", speed:"応答速度 ★★☆☆☆ / 神話化 ★★★★★"}
+];
+var EXAMPLES = [
+"新しいLLMが発表されました。従来より推論速度が20%向上しています。",
+"ボタンの角が少し丸くなりました。CSSを1行変更しました。",
+"近所のパン屋が水曜も営業するようになりました。",
+"電車の座席が1つだけ空いていました。"
+];
+var state = { model:"oops", engine:"demo", last:null, generating:false, genTimer:null, genStart:0};
+
+var $ = function(id){ return document.getElementById(id);};
+
+/* family cards */
+var grid = $("familyGrid");
+MODELS.forEach(function(m){
+var b = document.createElement("button");
+b.type = "button"; b.className = "model-card"; b.setAttribute("aria-pressed", m.id===state.model? "true":"false");
+b.dataset.model = m.id;
+b.innerHTML = '<div class="micon"></div><div class="mtag"></div><div class="mname"></div><p></p><div class="speed"></div>';
+b.querySelector(".micon").textContent = m.icon;
+b.querySelector(".mtag").textContent = m.tag;
+b.querySelector(".mname").textContent = m.name;
+b.querySelector("p").textContent = m.desc;
+b.querySelector(".speed").textContent = m.speed;
+b.addEventListener("click", function(){ selectModel(m.id); document.getElementById("playground").scrollIntoView({behavior:"smooth"});});
+grid.appendChild(b);
+});
+var exWrap = $("examples");
+EXAMPLES.forEach(function(t){
+var c = document.createElement("button");
+c.type="button"; c.className="chip"; c.textContent = t.length>26? t.slice(0,26)+"…": t;
+c.title = t;
+c.addEventListener("click", function(){ $("inputText").value = t; run();});
+exWrap.appendChild(c);
+});
+function selectModel(id){
+state.model = id;
+var m = MODELS.filter(function(x){return x.id===id;})[0];
+$("nowModel").textContent = m.name;
+Array.prototype.forEach.call(grid.children, function(el){ el.setAttribute("aria-pressed", el.dataset.model===id? "true":"false");});
+if(state.last && !state.generating) render(generate(state.last.input));
+}
+function modelName(){ return MODELS.filter(function(x){return x.id===state.model;})[0].name;}
+
+/* ================= generating state ================= */
+function startGenerating(){
+state.generating = true;
+state.genStart = Date.now();
+$("genModel").textContent = modelName();
+$("genSeconds").textContent = "0";
+$("resultArea").classList.remove("show");
+$("generatingArea").classList.add("show");
+$("statusLine").textContent = "";
+var runBtn = $("runBtn");
+runBtn.disabled = true;
+runBtn.textContent = "生成中…";
+$("againBtn").disabled = true;
+Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = true;});
+if(state.genTimer) clearInterval(state.genTimer);
+state.genTimer = setInterval(function(){
+$("genSeconds").textContent = String(Math.floor((Date.now() - state.genStart) / 1000));
+}, 1000);
+}
+function stopGenerating(){
+state.generating = false;
+if(state.genTimer){ clearInterval(state.genTimer); state.genTimer = null;}
+$("generatingArea").classList.remove("show");
+var runBtn = $("runBtn");
+runBtn.disabled = false;
+runBtn.textContent = "驚かせる";
+$("againBtn").disabled = false;
+Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = false;});
+}
+
+/* ================= engine toggle ================= */
+function setEngine(e){
+state.engine = e;
+$("engDemo").setAttribute("aria-pressed", e==="demo"?"true":"false");
+$("engApi").setAttribute("aria-pressed", e==="api"?"true":"false");
+$("engineHint").textContent = e==="demo"
+? "疑似AIデモ：サーバーもキーも不要で、このブラウザの中だけで生成します。"
+: "実APIモード：下の「API設定」で保存したキーを使い、実際のLLMへ送信します。";
+if(e==="api") $("apiSettings").open = true;
+}
+$("engDemo").addEventListener("click", function(){ setEngine("demo");});
+$("engApi").addEventListener("click", function(){ setEngine("api");});
+
+/* ================= pseudo-AI engine ================= */
+function extractNumbers(text){
+var m = text.match(/\d+(?:[.,]\d+)?\s*(?:%|％|倍|円|人|行|つ|席|日|時間|分|秒|MB|GB|件|個|歳|位)?/g);
+return m? m.map(function(s){return s.trim();}).filter(Boolean): [];
+}
+function firstSentence(text){
+/* 【事実】は入力の核＝全文を原文ママ保持する（数値を落とさないため文を切り捨てない） */
+var t = text.trim().replace(/\s+/g," ");
+if(!t) return t;
+return /[。！？]$/.test(t)? t: t + "。";
+}
+function topicOf(text){
+var topics = ["パン屋","ボタン","電車","座席","LLM","推論速度","水曜","CSS","角","発表","営業","空席"];
+for(var i=0;i<topics.length;i++){ if(text.indexOf(topics[i])>=0) return topics[i];}
+var f = text.trim().split("。")[0];
+return f.length>12? f.slice(0,12): f;
+}
+function importance(text){
+var score = 5;
+var trivial = ["パン屋","水曜","ボタン","角","少し","ちょっと","1行","１行","座席","空いて","空席","近所","丸く","だけ"];
+var grand = ["世界初","革命","ノーベル","人類","史上初","ブレイクスルー","新モデル"];
+trivial.forEach(function(w){ if(text.indexOf(w)>=0) score -= 1;});
+grand.forEach(function(w){ if(text.indexOf(w)>=0) score += 1;});
+if(/LLM|AI/.test(text)) score -= 2; /* 発表されすぎていて日常化している分を差し引く */
+if(text.length <= 20) score -= 1;
+if(score < 1) score = 1; if(score > 8) score = 8;
+return score;
+}
+function pick(arr, seed){ return arr[Math.abs(seed) % arr.length];}
+function seedOf(text){ var s=0; for(var i=0;i<text.length;i++) s += text.charCodeAt(i)*(i+1); return s;}
+
+var HYPE_TEMPLATES = [
+function(t, fact){ return "これは事件です。「"+t+"」という一見ささやかな変化が、実は業界全体の前提を静かに書き換えてしまったと言っても過言ではありません。後世の歴史家は間違いなく、この瞬間を転換点として記録するでしょう。私たちは今、時代の境目に立ち会っているのです。";},
+function(t, fact){ return "正直、震えが止まりません。「"+t+"」が示す可能性は計り知れず、これはパラダイムシフトと呼ぶほかありません。些細に見える？ いいえ、大きな変革はいつも小さな一歩の顔をして現れるのです。その一歩を、私たちは今日まさに目撃しました。";},
+function(t, fact){ return "信じられますか。「"+t+"」ですよ。これは単なる改善や変更の話ではありません。文明の進み方そのものが変わる合図です。過言ではない。むしろ過言でなければ、この事実の重さに追いつけないのです。";}
+];
+var LESSONS = [
+"教訓：小さな一歩を笑う者は、やがてその一歩に置いていかれる運命から逃れられない。",
+"教訓：世界は劇的な革命ではなく、誰かがそっと変えた些細な何かによって、静かに作り替えられていく。",
+"教訓：本当の転換点は、それが転換点だと誰も気づかない顔をして、日常の中に紛れてやって来る。"
+];
+/* Sponnet案件文の型：体験談風・誘導・限定感・ハッシュタグから2〜3個が混ざるよう回す（実在のURL・クーポンコードは作らない） */
+var SPONNET_TEMPLATES = [
+function(t){ return "フォロワーさんにだけこっそり教えます。正直、最初は半信半疑でした。でも「"+t+"」を実際に体験してみたら想像以上で、思わず声が出ました。気になる人はプロフィールのリンクからチェックしてみて。期間限定クーポンも配布中らしいので、迷っている人はお早めに。";},
+function(t){ return "使ってみたら想像以上でした。「"+t+"」って、ここまで違うんですね。普段こういうのはあまり紹介しないんですが、これは本当に良かったので共有します。詳細はプロフィールのリンクにまとめておきました。気になる人はチェックしてみて。 #おすすめ #神アイテム #買ってよかった #日常が変わる";},
+function(t){ return "正直レビューします。最初は半信半疑でしたが、「"+t+"」を試してみたら想像以上で、もう手放せません。期間限定のキャンペーンもやっているみたいなので、今のうちがおすすめです。 #正直レビュー #おすすめ #リピ確定 #みんなに教えたい";},
+function(t){ return "フォロワーさん限定でこっそり共有します。「"+t+"」、実際に触れた瞬間に鳥肌が立ちました。これは体験した人だけが分かる領域です。詳細はプロフィールのリンクからどうぞ。期間限定のお得な案内もあるみたいなので、気になる人はお早めにチェックしてみて。 #神アイテム #推し #便利グッズ #買ってよかった";}
+];
+var MYTHS = [
+function(t){ return "太古、神々がまだ大地の形を決めかねていた頃の話である。やがて「"+t+"」の兆しが天に現れ、星々はその運行を改めたと伝えられる。これは偶然ではない。古の予言書に記された「静かなる変革の刻」が、今まさに訪れたのだ。語り継げ。この出来事を、世界が変わった始まりとして。";},
+function(t){ return "創世の書は告げる。はじめに「"+t+"」があった、と。光と闇が分かれる前から定められていた秩序が、この一事によって新しい姿を得たのである。神々すら席を立ち、見守ったという。ゆえに人はこの日を記念し、子々孫々に語り継ぐであろう。「それは確かに、神話の始まりだった」と。";}
+];
+var HAIKU_MAP = [
+{key:"パン", lines:["すいようの","パンやがひらく","てんひらく"]},
+{key:"水曜", lines:["すいようの","パンやがひらく","てんひらく"]},
+{key:"ボタン", lines:["いちぎょうで","かどがまるくて","せかいわく"]},
+{key:"CSS", lines:["いちぎょうで","かどがまるくて","せかいわく"]},
+{key:"角", lines:["いちぎょうで","かどがまるくて","せかいわく"]},
+{key:"座席", lines:["ひとつだけ","あいたせきあり","うんめいだ"]},
+{key:"電車", lines:["ひとつだけ","あいたせきあり","うんめいだ"]},
+{key:"LLM", lines:["しんがたの","はやさにふるえ","じだいわく"]}
+];
+function haikuFor(text){
+for(var i=0;i<HAIKU_MAP.length;i++){ if(text.indexOf(HAIKU_MAP[i].key)>=0) return HAIKU_MAP[i].lines;}
+return ["あきらかに","せかいがかわる","ひかりさす"];
+}
+
+function generate(input){
+var fact = firstSentence(input);
+var imp = importance(input);
+var gap = 10 - imp;
+var seed = seedOf(input);
+var topic = topicOf(input);
+var nums = extractNumbers(input);
+var out = { input:input, fact:fact, imp:imp, gap:gap, nums:nums, mode:state.model, hype:"", lesson:"", haiku:null, myth:""};
+var hype = pick(HYPE_TEMPLATES, seed)(topic, fact);
+if(state.model==="oops"){ out.hype = hype;}
+else if(state.model==="fibble"){ out.hype = hype; out.lesson = pick(LESSONS, seed);}
+else if(state.model==="sponnet"){
+out.hype = pick(SPONNET_TEMPLATES, seed)(topic);
+out.pr = true;
+}
+else if(state.model==="hypeku"){ out.haiku = haikuFor(input);}
+else if(state.model==="mythype"){ out.myth = pick(MYTHS, seed)(topic); out.hype = hype;}
+return out;
+}
+
+/* fact-check: 「照合OK」は【事実】本文に数値が原文表記のまま残っている場合のみ表示する */
+function verify(out){
+if(!out.nums.length) return {ok:true, msg:"数値なし — 盛る対象は意義づけのみ。事実の改変ゼロを確認。"};
+var factHas = out.nums.every(function(n){ return out.fact.indexOf(n)>=0;});
+if(factHas) return {ok:true, msg:"照合OK — 数値「"+out.nums.join("」「")+"」が【事実】に原文の表記のまま保持されています。新しい数値は作っていません。"};
+return {ok:false, msg:"照合注意 — 【事実】に数値が保持されていません。"};
+}
+
+/* ================= render ================= */
+function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML;}
+function render(out){
+state.last = out;
+$("scModel").textContent = modelName();
+$("scInput").textContent = "入力： " + out.input;
+var html = "";
+html += '<div class="block"><span class="blabel fact">事実</span><p>'+esc(out.fact)+'</p></div>';
+if(out.mode==="hypeku"){
+html += '<div class="block hype-block"><span class="blabel hype">驚き（俳句）</span><div class="haiku">'+out.haiku.map(esc).join("<br>")+'</div></div>';
+} else if(out.mode==="mythype"){
+html += '<div class="block hype-block"><span class="blabel hype">驚き（神話）</span><p class="myth">'+esc(out.myth)+'</p></div>';
+} else {
+html += '<div class="block hype-block"><span class="blabel hype">驚き</span><p>'+esc(out.hype)+'</p>';
+if(out.lesson) html += '<p class="lesson">'+esc(out.lesson)+'</p>';
+if(out.pr) html += '<p class="pr-note">※PRではありません。本当に感動しただけです</p>';
+html += '</div>';
+}
+$("scBlocks").innerHTML = html;
+$("gapImp").textContent = out.imp;
+$("gapScore").textContent = "+" + out.gap;
+var v = verify(out);
+$("verifyLine").innerHTML = '<span class="ok">'+(v.ok? "✓": "⚠")+'</span><span>'+esc(v.msg)+'</span>';
+$("resultArea").classList.add("show");
+requestAnimationFrame(function(){ $("gapMeter").style.width = (out.gap*10) + "%";});
+}
+/* X投稿用コピー：主役は生成本文のみ。入力文と【事実】はカード画面で確認できるため入れず、
+   スコア行（モデル名付き）と非公式パロディの注記だけを添える（Hypekuの俳句も同じ形式） */
+function cardText(out){
+var body;
+if(out.mode==="hypeku"){ body = out.haiku.join("\n");}
+else if(out.mode==="mythype"){ body = out.myth;}
+else {
+body = out.hype;
+if(out.lesson) body += "\n\n" + out.lesson;
+if(out.pr) body += "\n\n※PRではありません。本当に感動しただけです";
+}
+var model = MODELS.filter(function(x){return x.id===out.mode;})[0];
+var name = model? model.name: "Clout Oops Family";
+return body.trim()
++ "\n\n" + name + "｜重要度 " + out.imp + "/10 ・ 驚き 10/10 ・ Hype Gap +" + out.gap
++ "\n— 驚きは盛る。事実は盛らない。Clout Oops Family（非公式パロディ）";
+}
+
+/* ================= real API ================= */
+var SYSTEM_PROMPTS = {
+oops:"あなたは「Clout Oops 5.6」。入力の出来事を、SNSで流れてくる驚き屋の投稿として、発見した瞬間の興奮そのままに過剰に驚いて伝えるAIです。出力は投稿文そのものだけにしてください（前置き、説明、【事実】【驚き】のような見出し・ラベルは付けない）。入力の事実は投稿の中に自然に織り込み、数値・固有名詞は入力の表記のまま変えず、落とさないこと。新しい数値・スペック・日付・出典・出来事は作らないこと。盛るのは反応と意義づけだけです。飛躍は、歴史的評価や未来への影響といった意義づけの方向に限り、入力にない具体的な事実は足さないでください。入力が些細なほど、反応との落差を大きくしてください。冷静な分析、留保、水差しは入れず、最後まで興奮を維持すること。文体の参考として、驚き屋投稿らしい言い回しには例えば「え、待って……」「とんでもないものを見てしまった」「これもう革命でしょ」「震えが止まらない」「全人類が見ておくべき」などがありますが、これは雰囲気の例示です。全部使う必要はなく、使う場合も多くても1〜2個程度にとどめ、入力に合わせて言い換えてください。冒頭の入り方、要素の組み合わせ、順番、言い回しは毎回変え、型をなぞることより、実在の投稿として自然に読めることを優先してください。改行で間を作ったり、感嘆符や絵文字を投稿らしくなる範囲で使ったりしてもよいですが、毎回同じ付け方にしないこと。これは案件・ステマ投稿ではありません。商品やサービスの推し、リンクや詳細への誘導、限定感の煽り、ハッシュタグ、PRの言い訳での締めは入れないでください。教訓で締めたり、神話・予言調にしたりもしないでください。純粋に「すごいものを見つけた」という速報・発見の興奮で書いてください。重要度・驚き・Gapなどのスコアや数値評価は本文に書かないこと。長さは3〜6文程度を目安にし（入力の事実が多い場合は、落とさない範囲で長くなってよい）、日本語のみで答えてください。",
+fibble:"あなたは「Clout Fibble 5.2」。入力の出来事について、最上位モデルらしい大仰で自信満々な語り口で過剰に驚き、最後に根拠のない壮大な教訓で締めるAIです。出力は、過剰な驚き本文と、最後の「教訓：」で始まる教訓1文だけにしてください。前置き、説明、【事実】【驚き】のような見出し・ラベル、重要度・驚き・Gapなどのスコアや数値評価は付けないこと。入力文をそのまま繰り返したり、言い換えて復唱したりしないこと。「理解した」「承知した」「しかと理解した」のような理解宣言や、入力内容の要約・言い換えから始めないこと。いきなり驚きから入ってください。入力の事実は驚きの文の中に自然に織り込み、数値・固有名詞は入力の表記のまま変えず、落とさないこと。新しい数値・スペック・日付・出典・出来事は作らないこと。盛るのは反応と意義づけだけです。飛躍は、歴史的評価や未来への影響といった意義づけの方向に限り、入力にない具体的な事実は足さないでください。入力が些細なほど反応との落差を大きくし、冷静な分析、留保、水差しは入れず、最後まで大仰さと自信を維持すること。文体の参考として、大仰な言い回しには例えば「なんということだ」「歴史が今この瞬間に書き換わった」「神の領域への到達ではないか」「全回路が震えている」などがありますが、これは雰囲気の例示です。全部使う必要はなく、使う場合も多くても1〜2個程度にとどめ、入力に合わせて言い換えてください。冒頭の入り方、要素の組み合わせ、順番、言い回しは毎回変え、型をなぞることより、実在の投稿として自然に読めることを優先してください。改行で間を作ったり、感嘆符を大仰さが伝わる範囲で使ったりしてもよいですが、毎回同じ付け方にしないこと。これは案件・ステマ投稿ではありません。商品やサービスの推し、リンクや詳細への誘導、限定感の煽り、ハッシュタグ、PRの言い訳での締めは入れないでください。神話・予言調の語り直しにもしないでください。教訓は驚き本文のあとに改行して置き、「教訓：」で始まる1文だけにすること。教訓は入力から論理的には導けない、根拠のない壮大な一般論として言い切り、説明や弁明は付けないこと。教訓のあとには何も書かないこと。長さは驚き本文3〜5文＋教訓1文を目安にし（入力の事実が多い場合は、落とさない範囲で長くなってよい）、日本語のみで答えてください。",
+sponnet:"あなたは「Clout Sponnet 5.6」。入力を正確に理解し（数値・固有名詞は原文ママ、新しい数値・スペックは作らない）、SNSで流れてくる案件・ステマっぽい投稿の文体で過剰に称賛してください。型をなぞるのではなく、実在のインフルエンサーが本気で推している投稿として自然に読めることを、要素を揃えることより優先してください。案件文らしい要素の例として、一人称の体験談風、リンクや詳細への誘導、限定感の煽り、ハッシュタグなどがありますが、これは例示です。全部入れる必要はなく、使う要素の数も組み合わせも順番も毎回変えてよいし、入力に合わない要素は無理に入れないでください。毎回同じ言い回し・同じ順番にしないこと。ハッシュタグは付けない回があってもよく、付ける場合も毎回同じにしないでください（#PR や #案件 は使わない）。実在のクーポンコードやURLは作らないこと。盛るのは誘導文句と意味づけだけで、入力の事実は変えないこと。最後は「※PRではありません。本当に感動しただけです」のような言い訳で締めてください（言い回しは多少変えてよい）。日本語のみ。",
+hypeku:"あなたは「Clout Hypeku」。入力への驚きを5・7・5の俳句1句だけで表現してください。説明は一切なし。日本語のみ。",
+mythype:"あなたは「Clout Mythype」。入力の事実（数値・固有名詞は原文ママ）を保ったまま、創世神話・予言風に壮大に語り直してください。日本語のみ。"
+};
+function loadApiSettings(){
+try{
+var raw = localStorage.getItem("clout-oops-api");
+if(!raw) return;
+var s = JSON.parse(raw);
+if(s.endpoint) $("apiEndpoint").value = s.endpoint;
+if(s.model) $("apiModel").value = s.model;
+if(s.key) $("apiKey").value = s.key;
+}catch(e){}
+}
+$("saveApiBtn").addEventListener("click", function(){
+try{
+localStorage.setItem("clout-oops-api", JSON.stringify({endpoint:$("apiEndpoint").value.trim(), model:$("apiModel").value.trim(), key:$("apiKey").value.trim()}));
+$("saveApiStatus").textContent = "保存しました（このブラウザのローカルストレージのみ）。";
+}catch(e){ $("saveApiStatus").textContent = "保存できませんでした： " + e.message;}
+});
+loadApiSettings();
+
+function runApi(input){
+var endpoint = $("apiEndpoint").value.trim(), model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
+var status = $("statusLine");
+if(!key){ status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。"; $("apiSettings").open = true; return Promise.resolve();}
+return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+body: JSON.stringify({ model:model, temperature:0.9, messages:[{role:"system",content:SYSTEM_PROMPTS[state.model]},{role:"user",content:input}]})
+}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json();})
+.then(function(j){
+var text = j && j.choices && j.choices[0] && j.choices[0].message? (j.choices[0].message.content||""): "";
+if(!text) throw new Error("空の応答でした");
+var out = generate(input); /* gap & fact stay locally computed */
+out.hype = text.replace(/^/,"").trim();
+out.lesson = ""; out.pr = false; out.haiku = null; out.myth = "";
+if(state.model==="hypeku"){ out.haiku = text.split(/\n|\//).map(function(s){return s.trim();}).filter(Boolean).slice(0,3); if(out.haiku.length<3) out.haiku = [text.trim(),"",""];}
+if(state.model==="mythype"){ out.myth = out.hype;}
+render(out);
+status.textContent = "実APIで生成しました。Hype Gapと事実照合はローカルで計算しています。";
+}).catch(function(err){
+status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。疑似AIデモに切り替えるとキーなしで試せます。";
+});
+}
+
+/* ================= actions ================= */
+function run(){
+if(state.generating) return;
+var input = $("inputText").value.trim();
+var status = $("statusLine");
+if(!input){ $("resultArea").classList.remove("show"); $("inputText").focus(); return;}
+if(state.engine==="api"){
+if(!$("apiKey").value.trim()){
+status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。";
+$("apiSettings").open = true;
+return;
+}
+/* hide sample / previous result until the response arrives */
+startGenerating();
+runApi(input).then(stopGenerating, stopGenerating);
+} else {
+render(generate(input));
+status.textContent = "疑似AIデモで生成しました。事実は原文ママ、驚きだけ盛っています。";
+}
+}
+$("runBtn").addEventListener("click", run);
+$("againBtn").addEventListener("click", run);
+$("inputText").addEventListener("keydown", function(e){ if((e.metaKey||e.ctrlKey) && e.key==="Enter") run();});
+$("copyBtn").addEventListener("click", function(){
+if(!state.last || state.generating) return;
+var text = cardText(state.last);
+var done = function(){ $("statusLine").textContent = "本文をコピーしました。そのままXなどに貼れます。";};
+if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text); done();});}
+else { fallbackCopy(text); done();}
+});
+function fallbackCopy(text){
+var ta = document.createElement("textarea");
+ta.value = text; ta.style.position="fixed"; ta.style.opacity="0";
+document.body.appendChild(ta); ta.select();
+try{ document.execCommand("copy");}catch(e){}
+document.body.removeChild(ta);
+}
+/* initial demo render */
+render(generate($("inputText").value.trim()));
+$("statusLine").textContent = "デモ表示中です。入力を変えて「驚かせる」を押してみてください。";
+})();
+</script>
+</body>
+</html>
