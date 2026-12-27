@@ -188,6 +188,9 @@ textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .status{font-size:13.5px;font-weight:700;min-height:1.4em;margin-top:10px}
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 .chip:disabled{opacity:.55;cursor:wait}
+.model-card:disabled{opacity:.6;cursor:wait}
+.model-card:disabled:hover{transform:none}
+.engine-toggle button:disabled{opacity:.55;cursor:wait}
 /* generating */
 #generatingArea{margin-top:22px;display:none;border:3px solid var(--line);border-radius:20px;background:var(--yellow-soft);color:#16130a;padding:28px 18px;text-align:center}
 @media (prefers-color-scheme: dark){#generatingArea{color:var(--ink)}}
@@ -198,6 +201,7 @@ textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .gen-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;line-height:1.4}
 .gen-elapsed{font-size:15px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .gen-elapsed b{font-size:22px}
+.gen-cancel{margin-top:16px}
 /* settings */
 details.settings{border:3px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);margin-top:22px}
 details.settings summary{cursor:pointer;font-weight:900;padding:14px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
@@ -306,6 +310,7 @@ footer.usage li{margin-bottom:4px}
 <div class="gen-spinner" aria-hidden="true"></div>
 <div class="gen-title"><span id="genModel">Clout Oops 5.6</span> が生成中…</div>
 <div class="gen-elapsed">経過 <b id="genSeconds">0</b> 秒</div>
+<button type="button" class="btn gen-cancel" id="cancelBtn" disabled>キャンセル</button>
 </div>
 
 <div id="resultArea" aria-live="polite">
@@ -457,7 +462,7 @@ var EXAMPLES = [
 "近所のパン屋が水曜も営業するようになりました。",
 "電車の座席が1つだけ空いていました。"
 ];
-var state = { model:"oops", engine:"demo", last:null, generating:false, genTimer:null, genStart:0};
+var state = { model:"oops", engine:"demo", last:null, generating:false, genTimer:null, genStart:0, abortController:null, genSeq:0};
 
 var $ = function(id){ return document.getElementById(id);};
 
@@ -494,8 +499,14 @@ if(state.last && !state.generating) render(generate(state.last.input));
 function modelName(){ return MODELS.filter(function(x){return x.id===state.model;})[0].name;}
 
 /* ================= generating state ================= */
+function setSwitchControlsDisabled(disabled){
+Array.prototype.forEach.call(grid.children, function(el){ el.disabled = disabled;});
+$("engDemo").disabled = disabled;
+$("engApi").disabled = disabled;
+}
 function startGenerating(){
 state.generating = true;
+state.genSeq += 1;
 state.genStart = Date.now();
 $("genModel").textContent = modelName();
 $("genSeconds").textContent = "0";
@@ -506,22 +517,38 @@ var runBtn = $("runBtn");
 runBtn.disabled = true;
 runBtn.textContent = "生成中…";
 $("againBtn").disabled = true;
+$("cancelBtn").disabled = false;
+setSwitchControlsDisabled(true);
 Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = true;});
 if(state.genTimer) clearInterval(state.genTimer);
 state.genTimer = setInterval(function(){
 $("genSeconds").textContent = String(Math.floor((Date.now() - state.genStart) / 1000));
 }, 1000);
+return state.genSeq;
 }
-function stopGenerating(){
+function stopGenerating(seq){
+if(typeof seq === "number" && seq !== state.genSeq) return;
 state.generating = false;
+state.abortController = null;
 if(state.genTimer){ clearInterval(state.genTimer); state.genTimer = null;}
 $("generatingArea").classList.remove("show");
 var runBtn = $("runBtn");
 runBtn.disabled = false;
 runBtn.textContent = "驚かせる";
 $("againBtn").disabled = false;
+$("cancelBtn").disabled = true;
+setSwitchControlsDisabled(false);
 Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = false;});
 }
+$("cancelBtn").addEventListener("click", function(){
+if(!state.generating) return;
+$("cancelBtn").disabled = true;
+if(state.abortController){ state.abortController.abort(); return;}
+/* AbortControllerが使えない環境では、表示を解除し遅れて届いた応答を無効化する */
+state.genSeq += 1;
+stopGenerating();
+$("statusLine").textContent = "キャンセルしました。もう一度「驚かせる」を押すと再開できます。";
+});
 
 /* ================= engine toggle ================= */
 function setEngine(e){
@@ -603,23 +630,24 @@ for(var i=0;i<HAIKU_MAP.length;i++){ if(text.indexOf(HAIKU_MAP[i].key)>=0) retur
 return ["あきらかに","せかいがかわる","ひかりさす"];
 }
 
-function generate(input){
+function generate(input, mode){
+var useMode = mode || state.model;
 var fact = firstSentence(input);
 var imp = importance(input);
 var gap = 10 - imp;
 var seed = seedOf(input);
 var topic = topicOf(input);
 var nums = extractNumbers(input);
-var out = { input:input, fact:fact, imp:imp, gap:gap, nums:nums, mode:state.model, hype:"", lesson:"", haiku:null, myth:""};
+var out = { input:input, fact:fact, imp:imp, gap:gap, nums:nums, mode:useMode, hype:"", lesson:"", haiku:null, myth:""};
 var hype = pick(HYPE_TEMPLATES, seed)(topic, fact);
-if(state.model==="oops"){ out.hype = hype;}
-else if(state.model==="fibble"){ out.hype = hype; out.lesson = pick(LESSONS, seed);}
-else if(state.model==="sponnet"){
+if(useMode==="oops"){ out.hype = hype;}
+else if(useMode==="fibble"){ out.hype = hype; out.lesson = pick(LESSONS, seed);}
+else if(useMode==="sponnet"){
 out.hype = pick(SPONNET_TEMPLATES, seed)(topic);
 out.pr = true;
 }
-else if(state.model==="hypeku"){ out.haiku = haikuFor(input);}
-else if(state.model==="mythype"){ out.myth = pick(MYTHS, seed)(topic); out.hype = hype;}
+else if(useMode==="hypeku"){ out.haiku = haikuFor(input);}
+else if(useMode==="mythype"){ out.myth = pick(MYTHS, seed)(topic); out.hype = hype;}
 return out;
 }
 
@@ -635,7 +663,8 @@ return {ok:false, msg:"照合注意 — 【事実】に数値が保持されて�
 function esc(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML;}
 function render(out){
 state.last = out;
-$("scModel").textContent = modelName();
+var renderModel = MODELS.filter(function(x){return x.id===out.mode;})[0];
+$("scModel").textContent = renderModel? renderModel.name: modelName();
 $("scInput").textContent = "入力： " + out.input;
 var html = "";
 html += '<div class="block"><span class="blabel fact">事実</span><p>'+esc(out.fact)+'</p></div>';
@@ -701,26 +730,37 @@ $("saveApiStatus").textContent = "保存しました（このブラウザのロ�
 });
 loadApiSettings();
 
-function runApi(input){
+function runApi(input, mode, signal, seq){
 var endpoint = $("apiEndpoint").value.trim(), model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
 var status = $("statusLine");
 if(!key){ status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。"; $("apiSettings").open = true; return Promise.resolve();}
-return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-body: JSON.stringify({ model:model, temperature:0.9, messages:[{role:"system",content:SYSTEM_PROMPTS[state.model]},{role:"user",content:input}]})
-}).then(function(r){ if(!r.ok) throw new Error("HTTP "+r.status); return r.json();})
+return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, signal:signal,
+body: JSON.stringify({ model:model, temperature:0.9, messages:[{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}]})
+}).then(function(r){ if((signal && signal.aborted) || seq !== state.genSeq) throw abortError(); if(!r.ok) throw new Error("HTTP "+r.status); return r.json();})
 .then(function(j){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
 var text = j && j.choices && j.choices[0] && j.choices[0].message? (j.choices[0].message.content||""): "";
 if(!text) throw new Error("空の応答でした");
-var out = generate(input); /* gap & fact stay locally computed */
+var out = generate(input, mode); /* gap & fact stay locally computed */
 out.hype = text.replace(/^/,"").trim();
 out.lesson = ""; out.pr = false; out.haiku = null; out.myth = "";
-if(state.model==="hypeku"){ out.haiku = text.split(/\n|\//).map(function(s){return s.trim();}).filter(Boolean).slice(0,3); if(out.haiku.length<3) out.haiku = [text.trim(),"",""];}
-if(state.model==="mythype"){ out.myth = out.hype;}
+if(mode==="hypeku"){ out.haiku = text.split(/\n|\//).map(function(s){return s.trim();}).filter(Boolean).slice(0,3); if(out.haiku.length<3) out.haiku = [text.trim(),"",""];}
+if(mode==="mythype"){ out.myth = out.hype;}
 render(out);
 status.textContent = "実APIで生成しました。Hype Gapと事実照合はローカルで計算しています。";
 }).catch(function(err){
+if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
+if((signal && signal.aborted) || (err && err.name==="AbortError")){
+status.textContent = "キャンセルしました。もう一度「驚かせる」を押すと再開できます。";
+return;
+}
 status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。疑似AIデモに切り替えるとキーなしで試せます。";
 });
+}
+function abortError(){
+var e = new Error("AbortError");
+e.name = "AbortError";
+return e;
 }
 
 /* ================= actions ================= */
@@ -736,8 +776,14 @@ $("apiSettings").open = true;
 return;
 }
 /* hide sample / previous result until the response arrives */
-startGenerating();
-runApi(input).then(stopGenerating, stopGenerating);
+var mode = state.model;
+var seq = startGenerating();
+state.abortController = (typeof AbortController !== "undefined")? new AbortController(): null;
+var signal = state.abortController? state.abortController.signal: null;
+/* 同期例外でも必ず解除されるよう、Promise経由で実行する（固定タイムアウトは入れない） */
+Promise.resolve()
+.then(function(){ return runApi(input, mode, signal, seq);})
+.then(function(){ stopGenerating(seq);}, function(){ stopGenerating(seq);});
 } else {
 render(generate(input));
 status.textContent = "疑似AIデモで生成しました。事実は原文ママ、驚きだけ盛っています。";
