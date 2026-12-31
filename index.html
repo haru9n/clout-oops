@@ -1188,7 +1188,7 @@ throw err;
 });
 }
 return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, signal:signal,
-body: JSON.stringify({ model:model, temperature:0.9, stream:true, messages:messages})
+body: JSON.stringify({ model:model, temperature:(mode==="hypeku" ? 0.6 : 0.9), stream:true, messages:messages})
 }).then(function(r){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
 if(!r.ok){ var httpErr = new Error("HTTP "+r.status); httpErr.status = r.status; throw httpErr;}
