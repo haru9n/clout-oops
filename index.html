@@ -23,7 +23,9 @@ Clout Oops Family 概要（このページの内容の要約）
   送信される。APIキーはこのブラウザのlocalStorageにのみ保存され、ページ運営者へは
   送られない。接続先側でCORSが許可されている必要がある。リクエストには
   stream:true を付け、SSEの delta.content を生成中に逐次表示する（reasoning_content
-  は表示しない）。Content-Typeがtext/event-streamでない応答はJSON一括パースに
+  の内容自体は表示せず、届いている間は「思考中…」のインジケータを出し、思考文中の
+  太字見出し（**...**）があれば最新の見出しだけを「思考中：見出し」と表示する。
+  本文が流れ始めたらインジケータは消える）。Content-Typeがtext/event-streamでない応答はJSON一括パースに
   落とす。途中エラー・キャンセル時は届いた分を残して表示する。
 - ローカルLLM（llama-serverなど）への接続は半自動化されている：エンドポイントに
   http://127.0.0.1:8080 のように自分のサーバーのアドレスとポートを入れる
@@ -236,6 +238,8 @@ textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .gen-title{font-family:"Zen Maru Gothic",sans-serif;font-weight:900;font-size:20px;line-height:1.4}
 .gen-elapsed{font-size:15px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .gen-elapsed b{font-size:22px}
+.gen-thinking{display:none;margin-top:10px;font-weight:900;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.gen-thinking.show{display:block}
 .gen-cancel{margin-top:16px}
 .gen-stream{display:none;text-align:left;margin-top:20px;border:2.5px dashed var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:14px 16px;font-weight:700;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .gen-stream.show{display:block}
@@ -371,6 +375,7 @@ footer.usage li{margin-bottom:4px}
 <div class="gen-spinner" aria-hidden="true"></div>
 <div class="gen-title"><span id="genModel">Clout Oops 5.6</span> が生成中…</div>
 <div class="gen-elapsed">経過 <b id="genSeconds">0</b> 秒</div>
+<div class="gen-thinking" id="genThinking" aria-live="off"></div>
 <button type="button" class="btn gen-cancel" id="cancelBtn" disabled>キャンセル</button>
 <div class="gen-stream" id="genStream" aria-live="off"></div>
 </div>
@@ -634,6 +639,8 @@ $("genModel").textContent = modelName();
 $("genSeconds").textContent = "0";
 $("genStream").textContent = "";
 $("genStream").classList.remove("show");
+$("genThinking").textContent = "";
+$("genThinking").classList.remove("show");
 $("partialText").textContent = "";
 $("partialArea").classList.remove("show");
 $("resultArea").classList.remove("show");
@@ -658,6 +665,8 @@ if(typeof seq === "number" && seq !== state.genSeq) return;
 state.generating = false;
 state.abortController = null;
 if(state.genTimer){ clearInterval(state.genTimer); state.genTimer = null;}
+$("genThinking").textContent = "";
+$("genThinking").classList.remove("show");
 $("generatingArea").classList.remove("show");
 var runBtn = $("runBtn");
 runBtn.disabled = false;
@@ -1029,14 +1038,52 @@ return s;
 }
 return "";
 }
+/* thinking中インジケータ：reasoning_contentの内容自体は表示せず、届いている間だけ
+   「思考中…」を出す。思考文に太字見出し（**...**）があれば、最後に閉じた見出しだけを
+   拾って「思考中：見出し」と更新する。本文が流れ始めたら消す */
+var reasoning = "";
+var thinkingHeading = "";
+var contentStarted = false;
+function showThinking(){
+if(seq !== state.genSeq || contentStarted) return;
+var label = thinkingHeading? "思考中：" + thinkingHeading: "思考中…";
+var el = $("genThinking");
+if(el.textContent !== label) el.textContent = label;
+el.classList.add("show");
+}
+function hideThinking(){
+if(seq !== state.genSeq) return;
+$("genThinking").classList.remove("show");
+}
+function extractThinkingHeading(){
+var re = /\*\*([^*\n]{1,60})\*\*/g, m, last = "";
+while((m = re.exec(reasoning)) !== null){
+var h = m[1].trim().replace(/[:：]+$/, "").trim();
+if(h) last = h;
+}
+if(last.length > 40) last = last.slice(0, 40) + "…";
+return last;
+}
 function applyDelta(j){
 if(j && j.error) throw new Error((j.error && j.error.message) || "ストリーム内でエラーが返されました");
 var choice = j && j.choices && j.choices[0];
 var delta = choice && choice.delta;
 if(!delta) return;
-/* delta.reasoning_content（thinking系モデルの思考過程）は表示しない。本文だけ積む */
 var added = contentText(delta.content);
-if(added){ partial += added; showPartial();}
+if(added){
+contentStarted = true;
+hideThinking();
+partial += added;
+showPartial();
+return;
+}
+var thought = contentText(delta.reasoning_content);
+if(thought && !contentStarted){
+reasoning += thought;
+/* 見出しが閉じるのは「*」が届いたときだけなので、そのときだけ全文から拾い直す */
+if(thought.indexOf("*") >= 0) thinkingHeading = extractThinkingHeading();
+showThinking();
+}
 }
 var streamDone = false;
 function processSseLine(line){
