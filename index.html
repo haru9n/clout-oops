@@ -21,7 +21,10 @@ Clout Oops Family 概要（このページの内容の要約）
 - 自分のAPIキー（実APIモード）：OpenAI互換の /v1/chat/completions 形式の接続先を
   訪問者自身が「API設定」で指定する方式である。入力文はブラウザからその接続先へ直接
   送信される。APIキーはこのブラウザのlocalStorageにのみ保存され、ページ運営者へは
-  送られない。接続先側でCORSが許可されている必要がある。
+  送られない。接続先側でCORSが許可されている必要がある。リクエストには
+  stream:true を付け、SSEの delta.content を生成中に逐次表示する（reasoning_content
+  は表示しない）。Content-Typeがtext/event-streamでない応答はJSON一括パースに
+  落とす。途中エラー・キャンセル時は届いた分を残して表示する。
 - ローカルLLM（llama-serverなど）への接続例：エンドポイントに
   http://127.0.0.1:8080/v1/chat/completions のように自分のサーバーのアドレスと
   ポートを入れる（ポートは起動時の設定に合わせる）。モデル名はサーバーの
@@ -230,6 +233,12 @@ textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .gen-elapsed{font-size:15px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
 .gen-elapsed b{font-size:22px}
 .gen-cancel{margin-top:16px}
+.gen-stream{display:none;text-align:left;margin-top:20px;border:2.5px dashed var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:14px 16px;font-weight:700;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.gen-stream.show{display:block}
+#partialArea{margin-top:22px;display:none;border:3px solid var(--line);border-radius:20px;background:var(--panel);padding:18px}
+#partialArea.show{display:block}
+.partial-label{font-weight:900;font-size:13px;letter-spacing:.06em;margin-bottom:8px}
+.partial-text{font-weight:700;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 /* settings */
 details.settings{border:3px solid var(--line);border-radius:var(--radius);background:var(--panel);box-shadow:var(--shadow);margin-top:22px}
 details.settings summary{cursor:pointer;font-weight:900;padding:14px 18px;font-family:"Zen Maru Gothic",sans-serif;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px}
@@ -355,6 +364,12 @@ footer.usage li{margin-bottom:4px}
 <div class="gen-title"><span id="genModel">Clout Oops 5.6</span> が生成中…</div>
 <div class="gen-elapsed">経過 <b id="genSeconds">0</b> 秒</div>
 <button type="button" class="btn gen-cancel" id="cancelBtn" disabled>キャンセル</button>
+<div class="gen-stream" id="genStream" aria-live="off"></div>
+</div>
+
+<div id="partialArea">
+<div class="partial-label">途中までの本文</div>
+<div class="partial-text" id="partialText"></div>
 </div>
 
 <div id="resultArea" aria-live="polite">
@@ -603,6 +618,10 @@ state.genSeq += 1;
 state.genStart = Date.now();
 $("genModel").textContent = modelName();
 $("genSeconds").textContent = "0";
+$("genStream").textContent = "";
+$("genStream").classList.remove("show");
+$("partialText").textContent = "";
+$("partialArea").classList.remove("show");
 $("resultArea").classList.remove("show");
 $("generatingArea").classList.add("show");
 $("statusLine").textContent = "";
@@ -610,6 +629,7 @@ var runBtn = $("runBtn");
 runBtn.disabled = true;
 runBtn.textContent = "生成中…";
 $("againBtn").disabled = true;
+$("copyBtn").disabled = true;
 $("cancelBtn").disabled = false;
 setSwitchControlsDisabled(true);
 Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = true;});
@@ -629,6 +649,7 @@ var runBtn = $("runBtn");
 runBtn.disabled = false;
 runBtn.textContent = "驚かせる";
 $("againBtn").disabled = false;
+$("copyBtn").disabled = false;
 $("cancelBtn").disabled = true;
 setSwitchControlsDisabled(false);
 Array.prototype.forEach.call(exWrap.children, function(el){ el.disabled = false;});
@@ -637,7 +658,13 @@ $("cancelBtn").addEventListener("click", function(){
 if(!state.generating) return;
 $("cancelBtn").disabled = true;
 if(state.abortController){ state.abortController.abort(); return;}
-/* AbortControllerが使えない環境では、表示を解除し遅れて届いた応答を無効化する */
+/* AbortControllerが使えない環境では、表示を解除し遅れて届いた応答を無効化する。
+   届いていた分は途中までの本文として残す */
+var partialSoFar = $("genStream").textContent;
+if(partialSoFar){
+$("partialText").textContent = partialSoFar;
+$("partialArea").classList.add("show");
+}
 state.genSeq += 1;
 stopGenerating();
 $("statusLine").textContent = "キャンセルしました。もう一度「驚かせる」を押すと再開できます。";
@@ -827,12 +854,110 @@ function runApi(input, mode, signal, seq){
 var endpoint = $("apiEndpoint").value.trim(), model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
 var status = $("statusLine");
 if(!key){ status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。"; $("apiSettings").open = true; return Promise.resolve();}
-return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, signal:signal,
-body: JSON.stringify({ model:model, temperature:0.9, messages:[{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}]})
-}).then(function(r){ if((signal && signal.aborted) || seq !== state.genSeq) throw abortError(); if(!r.ok) throw new Error("HTTP "+r.status); return r.json();})
-.then(function(j){
+/* ストリーミングで届いた本文。生成中エリアに逐次表示し、完了後に通常のカード生成へ渡す */
+var partial = "";
+function showPartial(){
+if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
+var el = $("genStream");
+el.textContent = partial;
+if(partial) el.classList.add("show");
+}
+function showPartialResult(){
+/* 途中エラー・キャンセル時は、届いた分を残した上でエラーを表示する */
+if(!partial) return;
+$("partialText").textContent = partial;
+$("partialArea").classList.add("show");
+}
+function contentText(c){
+if(typeof c === "string") return c;
+if(c && c.length){
+var s = "";
+for(var i=0;i<c.length;i++){ if(c[i] && typeof c[i].text === "string") s += c[i].text;}
+return s;
+}
+return "";
+}
+function applyDelta(j){
+if(j && j.error) throw new Error((j.error && j.error.message) || "ストリーム内でエラーが返されました");
+var choice = j && j.choices && j.choices[0];
+var delta = choice && choice.delta;
+if(!delta) return;
+/* delta.reasoning_content（thinking系モデルの思考過程）は表示しない。本文だけ積む */
+var added = contentText(delta.content);
+if(added){ partial += added; showPartial();}
+}
+var streamDone = false;
+function processSseLine(line){
+if(streamDone) return;
+var t = line.replace(/\r$/, "");
+if(t.indexOf("data:") !== 0) return;
+var data = t.slice(5).trim();
+if(!data) return;
+if(data === "[DONE]"){ streamDone = true; return;} /* [DONE]で終了。接続が閉じなくても完了処理へ進む */
+var j;
+try{ j = JSON.parse(data);}catch(e){ return;} /* 壊れた行は読み飛ばす */
+applyDelta(j);
+}
+function processSseLines(lines){
+for(var i=0;i<lines.length && !streamDone;i++) processSseLine(lines[i]);
+}
+function readStream(r){
+if(!r.body || typeof r.body.getReader !== "function" || typeof TextDecoder === "undefined"){
+return r.text().then(function(text){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
-var text = j && j.choices && j.choices[0] && j.choices[0].message? (j.choices[0].message.content||""): "";
+processSseLines(text.split("\n"));
+return partial;
+});
+}
+var reader = r.body.getReader();
+var decoder = new TextDecoder("utf-8");
+var buffer = "";
+function cancelReader(){
+try{
+var p = reader.cancel();
+if(p && p.catch) p.catch(function(){});
+}catch(e){}
+}
+function pump(){
+return reader.read().then(function(res){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
+if(res.done){
+buffer += decoder.decode();
+if(buffer) processSseLines(buffer.split("\n"));
+buffer = "";
+return partial;
+}
+/* 行バッファ方式：チャンク境界でJSONが割れても、改行が来るまで行として処理しない */
+buffer += decoder.decode(res.value, {stream:true});
+var lines = buffer.split("\n");
+buffer = lines.pop();
+processSseLines(lines);
+if(streamDone){ cancelReader(); return partial;}
+return pump();
+});
+}
+return pump().catch(function(err){
+cancelReader();
+throw err;
+});
+}
+return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, signal:signal,
+body: JSON.stringify({ model:model, temperature:0.9, stream:true, messages:[{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}]})
+}).then(function(r){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
+if(!r.ok) throw new Error("HTTP "+r.status);
+var ct = (r.headers && r.headers.get)? (r.headers.get("content-type") || ""): "";
+if(ct.indexOf("text/event-stream") < 0){
+/* streamを無視するエンドポイント対策：JSON一括パースに落とす（分岐はここだけ） */
+return r.json().then(function(j){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
+return j && j.choices && j.choices[0] && j.choices[0].message? contentText(j.choices[0].message.content): "";
+});
+}
+return readStream(r);
+})
+.then(function(text){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
 if(!text) throw new Error("空の応答でした");
 var out = generate(input, mode); /* gap & fact stay locally computed */
 out.hype = text.replace(/^/,"").trim();
@@ -844,9 +969,11 @@ status.textContent = "実APIで生成しました。Hype Gapと事実照合は�
 }).catch(function(err){
 if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
 if((signal && signal.aborted) || (err && err.name==="AbortError")){
+showPartialResult();
 status.textContent = "キャンセルしました。もう一度「驚かせる」を押すと再開できます。";
 return;
 }
+showPartialResult();
 status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。LM Studioの場合は「Server Settings」の「Enable CORS」をオンにして、サーバーを再起動してください。疑似AIデモに切り替えるとキーなしで試せます。";
 });
 }
