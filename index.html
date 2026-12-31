@@ -1056,12 +1056,12 @@ if(seq !== state.genSeq) return;
 $("genThinking").classList.remove("show");
 }
 function extractThinkingHeading(){
-var re = /\*\*([^*\n]{1,60})\*\*/g, m, last = "";
+var re = /\*\*([^*\n]{1,300})\*\*/g, m, last = "";
 while((m = re.exec(reasoning)) !== null){
 var h = m[1].trim().replace(/[:：]+$/, "").trim();
 if(h) last = h;
 }
-if(last.length > 40) last = last.slice(0, 40) + "…";
+if(last.length > 120) last = last.slice(0, 120) + "…";
 return last;
 }
 function applyDelta(j){
