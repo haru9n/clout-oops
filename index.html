@@ -25,13 +25,17 @@ Clout Oops Family 概要（このページの内容の要約）
   stream:true を付け、SSEの delta.content を生成中に逐次表示する（reasoning_content
   は表示しない）。Content-Typeがtext/event-streamでない応答はJSON一括パースに
   落とす。途中エラー・キャンセル時は届いた分を残して表示する。
-- ローカルLLM（llama-serverなど）への接続例：エンドポイントに
-  http://127.0.0.1:8080/v1/chat/completions のように自分のサーバーのアドレスと
-  ポートを入れる（ポートは起動時の設定に合わせる）。モデル名はサーバーの
-  /v1/models で確認できる名前を入れる。キーが不要なサーバーでは、APIキー欄に
-  dummy などのダミー文字列を入れる（キー欄が空だと送信されない）。
-  ブラウザがローカルネットワークへの接続許可を求める場合があり、その場合は
-  許可しないと自分のPCのサーバーへ届かない。
+- ローカルLLM（llama-serverなど）への接続は半自動化されている：エンドポイントに
+  http://127.0.0.1:8080 のように自分のサーバーのアドレスとポートを入れる
+  （/v1 や /v1/chat/completions まで付けた形も受け付け、内部で正規化する。
+  ポートは起動時の設定に合わせる）。「モデルを取得」ボタンを押したときだけ
+  サーバーの /v1/models を取得し（ページ読み込み時には接続しない）、モデル一覧を
+  セレクトボックスで出す。1件だけなら自動選択、複数なら訪問者が選ぶ。成功時は
+  「接続OK：モデルN件」と表示し、失敗時はサーバー未起動・CORSオフ・401（キー必要）
+  などの理由を具体的に出す。ホストが localhost / 127.0.0.1 / プライベートIPの
+  ローカル接続では、APIキー欄が空なら dummy が自動で入る。生成で401が返ったら
+  キー入力を促す。ブラウザがローカルネットワークへの接続許可を求める場合があり、
+  その場合は許可しないと自分のPCのサーバーへ届かない。
 - 「自分のPCのLLMで動かす（LM Studio編）」ガイド：コマンドラインに慣れていない
   訪問者向けに、LM Studioのインストール（アカウント登録・ログインは不要で、
   登録を求める画面が出てもスキップして進める旨、公式トップページの大きなボタンは
@@ -55,9 +59,9 @@ Clout Oops Family 概要（このページの内容の要約）
   オンにしてRunningにすること（「Reachable at: http://127.0.0.1:1234」
   の表示と、「Loaded Models」でのREADY表示を確認）、手順6冒頭で操作場所が
   LM Studioからこのページへ切り替わることと、LM Studioは起動したままに
-  することの明記、API設定への
-  入力値（http://127.0.0.1:1234/v1/chat/completions、モデル詳細の
-  「API Model Identifier」の値（例：google/gemma-4-e4b）、dummyキー）、
+  することの明記、API設定への入力（エンドポイントに
+  http://127.0.0.1:1234 を入れ、「モデルを取得」で一覧からモデルを選び
+  （1件なら自動選択）、APIキーは空欄のまま dummy 自動補完に任せて保存する流れ）、
   ローカルネットワーク接続許可までを操作説明として案内する。外部リンクは
   LM Studio公式サイトのみ。
 -->
@@ -247,6 +251,10 @@ details.settings summary::-webkit-details-marker{display:none}
 .settings-body.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
 @media(min-width:640px){.settings-body.grid{grid-template-columns:1fr 1fr}}
 .settings-body input[type="text"],.settings-body input[type="password"]{width:100%;border:2.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14px}
+.model-fetch{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.model-fetch select{flex:1 1 220px;min-width:0;border:2.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:700}
+.model-fetch .hint{flex:1 1 100%}
+.model-fetch select[hidden]{display:none}
 .settings-body label{font-size:13px;font-weight:900;display:block}
 .settings-body label span{display:block;margin-bottom:5px}
 .privacy{font-size:13px;background:var(--teal-soft);border-radius:10px;padding:12px 14px;margin-top:14px;font-weight:500}
@@ -405,7 +413,12 @@ footer.usage li{margin-bottom:4px}
 <div class="grid">
 <label><span>エンドポイント（OpenAI互換）</span><input type="text" id="apiEndpoint" value="https://api.groq.com/openai/v1/chat/completions" autocomplete="off"></label>
 <label><span>モデル名</span><input type="text" id="apiModel" value="qwen/qwen3.8-27b" autocomplete="off"></label>
-<label style="grid-column:1/-1"><span>APIキー</span><input type="password" id="apiKey" placeholder="gsk_… など、ご自身のキー" autocomplete="off"></label>
+<label style="grid-column:1/-1"><span>APIキー</span><input type="password" id="apiKey" placeholder="gsk_… など、ご自身のキー（ローカル接続では空欄で可）" autocomplete="off"></label>
+</div>
+<div class="model-fetch">
+<button type="button" class="btn" id="fetchModelsBtn">モデルを取得</button>
+<select id="modelSelect" aria-label="取得したモデル一覧" hidden></select>
+<span class="hint" id="fetchModelsStatus" role="status">ローカルLLM（LM Studioなど）なら、エンドポイントだけ入れて「モデルを取得」を押してください。サーバーのモデル一覧から選べます。APIキーが空欄の場合は dummy が自動で入ります。</span>
 </div>
 <div class="privacy">🔒 <b>キーの扱いについて：</b>入力したAPIキーは<b>このブラウザのlocalStorageにのみ</b>保存され、送信先は上記で指定した接続先だけです。このページの運営者にキーが送られることはありません。共有端末では使用後に欄を空にして保存し直してください。</div>
 <div class="api-guide">
@@ -418,10 +431,10 @@ footer.usage li{margin-bottom:4px}
 <p>OpenAI互換の <code>/v1/chat/completions</code> 形式で応答するAPIであれば接続できます。クラウドのAPIサービスでも、自分のPCで動かすローカルLLMでも構いません。ブラウザから直接呼ぶため、接続先側でCORSが許可されている必要があります。</p>
 <h4>ローカルLLM（llama-serverなど）につなぐ場合</h4>
 <ol>
-<li>エンドポイントに <code>http://127.0.0.1:8080/v1/chat/completions</code> のように、自分のサーバーのアドレスとポートを入れてください（ポート番号は起動時の設定に合わせてください）。</li>
-<li>モデル名は、サーバーの <code>/v1/models</code> で確認できる名前を入れてください。</li>
-<li>キーが不要なサーバーでは、APIキー欄に <code>dummy</code> などの適当な文字列を入れてください（このページはキー欄が空だと送信しません）。</li>
-<li>生成時にブラウザが「ローカルネットワークへの接続」を許可するか尋ねてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。</li>
+<li>エンドポイントに <code>http://127.0.0.1:8080</code> のように、自分のサーバーのアドレスとポートを入れてください（<code>/v1</code> や <code>/v1/chat/completions</code> まで付けた形でも構いません。ポート番号は起動時の設定に合わせてください）。</li>
+<li>「モデルを取得」ボタンを押すと、サーバーのモデル一覧が表示されます。1件だけなら自動で選ばれ、複数ある場合は一覧から選んでください。モデル名を手で入力する必要はありません。</li>
+<li>APIキー欄は空欄のままで構いません。ローカル接続では <code>dummy</code> が自動で入ります（サーバー側でキーを設定している場合だけ、そのキーを入れてください）。</li>
+<li>「モデルを取得」や生成のときにブラウザが「ローカルネットワークへの接続」を許可するか尋ねてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。</li>
 </ol>
 <p>ローカルLLMの場合、入力の送信先は自分のPCの中だけです。応答まで時間がかかるモデルでは、生成中の経過秒数が表示されます。</p>
 </div>
@@ -457,25 +470,26 @@ footer.usage li{margin-bottom:4px}
 左サイドバーの「Model Server」を開き、左下のDeveloper欄にある「Local Server」を選んでください（この画面を使うには、手順3でDeveloper Modeをオンにしておく必要があります）。
 <br>まず、画面上部の「Server Settings」ボタンを開き、「Enable CORS」をオンにしてください。これは必須の手順です。CORSは既定でオフになっており、オフのままだとブラウザからの接続がブロックされ、このページでは「Failed to fetch」というエラーになります。すでにサーバーが起動している場合は、設定を反映するために、後述の「Status」トグルを一度オフにしてからオンに戻し、サーバーを再起動してください。
 <br>次にサーバーを起動します。起動ボタンは分かりにくい場所にあります。画面上部の「Status: Stopped」と書かれた部分の右にあるトグルをオンにしてください。「Status: Running」に変わり、その下に「Reachable at: http://127.0.0.1:1234」と表示されれば起動完了です。
-<br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。モデル名をクリックすると右側にモデル詳細が開き、「API Model Identifier」の欄に <code>google/gemma-4-e4b</code> のような識別子が表示されます。次の手順で使うので控えてください。</li>
+<br>あわせて、画面中央の「Loaded Models」に、読み込んだモデルが「READY」と表示されていることを確認してください。</li>
 </atem:invoke>
 </atem:function_calls>
 <li><b>このページのAPI設定に入力する（ここからこのページでの操作）。</b><br>
 <b>ここからは操作場所が切り替わります。</b>手順5まではLM Studioでの操作でしたが、手順6以降はLM Studioではなく、このページでの操作です。LM Studioは起動したままにしてください。<br>
-上の「API設定」を開き、次の値を入れて「設定を保存する」を押してください。そのあと、エンジン切替で「自分のAPIキー」を選びます。
+上の「API設定」を開き、エンドポイント欄に次のアドレスを入れてください。モデル名とAPIキーは手で入力しなくて構いません。
 <div class="guide-values"><dl>
-<dt>エンドポイント</dt><dd><code>http://127.0.0.1:1234/v1/chat/completions</code></dd>
-<dt>モデル名</dt><dd>モデル詳細の「API Model Identifier」の値（例：<code>google/gemma-4-e4b</code>）をそのまま入力</dd>
-<dt>APIキー</dt><dd><code>dummy</code> など適当な文字列（キー欄が空だとこのページは送信しません）</dd>
-</dl></div></li>
+<dt>エンドポイント</dt><dd><code>http://127.0.0.1:1234</code>（手順5の「Reachable at」の表示と同じアドレス）</dd>
+<dt>モデル名</dt><dd>「モデルを取得」ボタンを押すと一覧が表示されるので、使うモデルを選んでください（1件だけなら自動で選ばれます）</dd>
+<dt>APIキー</dt><dd>空欄のままで構いません（<code>dummy</code> が自動で入ります）</dd>
+</dl></div>
+選び終わったら「設定を保存する」を押し、エンジン切替で「自分のAPIキー」を選んでください。</li>
 <li><b>生成する。</b><br>
-入力欄に日常の一コマなどを書いて「驚かせる」を押します。生成時にブラウザがローカルネットワークへの接続許可を求めてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。最初はSponnetで試すのがおすすめです。</li>
+入力欄に日常の一コマなどを書いて「驚かせる」を押します。「モデルを取得」や生成のときにブラウザがローカルネットワークへの接続許可を求めてきたら、許可してください。許可しないと自分のPCのサーバーへ届きません。最初はSponnetで試すのがおすすめです。</li>
 </ol>
 <h4>補足</h4>
 <ul>
 <li>入力は自分のPCの中だけで処理され、外部に送信されません。API利用料もかかりません。</li>
 <li>生成速度はGPUとモデルサイズで変わります。大きいモデルほど文章は良くなりやすい一方、応答は遅くなります。生成中は経過秒数が表示され、キャンセルもできます。</li>
-<li>うまくいかないときは、次の点を確認してください：画面上部の「Status」が「Running」になっているか、「Server Settings」の「Enable CORS」がオンになっているか（オンにした後は「Status」トグルでサーバーを再起動してください）、「Loaded Models」にモデルが「READY」と表示されているか、エンドポイントのポート番号（標準は <code>1234</code>）が「Reachable at」の表示と合っているか、モデル名が「API Model Identifier」の値と一致しているか。</li>
+<li>うまくいかないときは、次の点を確認してください：画面上部の「Status」が「Running」になっているか、「Server Settings」の「Enable CORS」がオンになっているか（オンにした後は「Status」トグルでサーバーを再起動してください）、「Loaded Models」にモデルが「READY」と表示されているか、エンドポイントのポート番号（標準は <code>1234</code>）が「Reachable at」の表示と合っているか。「モデルを取得」を押すと、接続できているかどうかと、その理由が表示されます。</li>
 </ul>
 <div class="guide-note">慣れてきたら、llama.cppなどのコマンドライン環境へ移行する選択肢もあります。まずはLM Studioで動かしてみて、物足りなくなってからで十分です。</div>
 </div>
@@ -547,7 +561,7 @@ footer.usage li{margin-bottom:4px}
 </ol>
 <ul>
 <li>疑似AIデモ（初期状態）は登録・課金・APIキー不要で、生成はブラウザ内で完結します。ページ内の料金表とベンチマーク数値は演出です。</li>
-<li>自分のAPIキー（実APIモード）を使う場合は、OpenAI互換APIの接続先を「API設定」で自分で指定します。入力はその接続先へ送信され、キーはこのブラウザのlocalStorageにのみ保存されます。llama-serverなどのローカルLLMにも接続できます（詳しくは「API設定」内の説明を参照）。</li>
+<li>自分のAPIキー（実APIモード）を使う場合は、OpenAI互換APIの接続先を「API設定」で自分で指定します。入力はその接続先へ送信され、キーはこのブラウザのlocalStorageにのみ保存されます。llama-serverなどのローカルLLMにも接続できます。ローカルの場合はエンドポイントを入れて「モデルを取得」からモデルを選ぶだけです（詳しくは「API設定」内の説明を参照）。</li>
 </ul>
 </div>
 </footer>
@@ -832,6 +846,52 @@ sponnet:"あなたは「Clout Sponnet 5.6」。入力を正確に理解し（数
 hypeku:"あなたは「Clout Hypeku」。入力への驚きを5・7・5の俳句1句だけで表現してください。説明は一切なし。日本語のみ。",
 mythype:"あなたは「Clout Mythype」。入力の事実（数値・固有名詞は原文ママ）を保ったまま、創世神話・予言風に壮大に語り直してください。日本語のみ。"
 };
+/* ---- ローカル接続の半自動化 ----
+   エンドポイントだけ入れれば、モデル一覧の取得と dummy キーの補完をページ側でやる。
+   /v1/models への接続は「モデルを取得」ボタンを押したときだけ（読み込み時には接続しない）。 */
+function isLocalHost(host){
+host = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+if(host === "localhost" || host.slice(-10) === ".localhost" || host === "::1") return true;
+var m = host.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+if(!m) return false;
+var a = +m[1], b = +m[2];
+return a === 127 || a === 10 || (a === 192 && b === 168) || (a === 172 && b >= 16 && b <= 31);
+}
+/* http://127.0.0.1:1234 / .../v1 / .../v1/chat/completions のどれでも受け付け、
+   chat/completions と models の両URLを組み立てる。形が分からないパスはそのまま生成先として扱う。 */
+function parseEndpoint(raw){
+var text = String(raw || "").trim();
+if(!text) return null;
+if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(text)) text = "http://" + text;
+var u;
+try{ u = new URL(text);}catch(e){ return null;}
+if(u.protocol !== "http:" && u.protocol !== "https:") return null;
+var path = u.pathname.replace(/\/+$/, "");
+var base = null;
+if(/\/chat\/completions$/i.test(path)) base = path.replace(/\/chat\/completions$/i, "");
+else if(/\/models$/i.test(path)) base = path.replace(/\/models$/i, "");
+else if(/\/v1$/i.test(path)) base = path;
+else if(path === "") base = "/v1";
+var origin = u.protocol + "//" + u.host;
+if(base === null){
+return {chatUrl: origin + path, modelsUrl: origin + path.replace(/\/[^\/]*$/, "") + "/models",
+isLocal: isLocalHost(u.hostname), recognized: false};
+}
+return {chatUrl: origin + base + "/chat/completions", modelsUrl: origin + base + "/models",
+isLocal: isLocalHost(u.hostname), recognized: true};
+}
+/* ローカル接続でキー欄が空なら dummy を自動で入れる。入れたら true */
+function ensureLocalDummy(parsed){
+if(parsed && parsed.isLocal && !$("apiKey").value.trim()){
+$("apiKey").value = "dummy";
+return true;
+}
+return false;
+}
+/* 認識できた形なら、エンドポイント欄を正規化した生成URLに書き戻す */
+function normalizeEndpointField(parsed){
+if(parsed && parsed.recognized) $("apiEndpoint").value = parsed.chatUrl;
+}
 function loadApiSettings(){
 try{
 var raw = localStorage.getItem("clout-oops-api");
@@ -844,16 +904,108 @@ if(s.key) $("apiKey").value = s.key;
 }
 $("saveApiBtn").addEventListener("click", function(){
 try{
+var parsed = parseEndpoint($("apiEndpoint").value);
+var dummyFilled = ensureLocalDummy(parsed);
+normalizeEndpointField(parsed);
 localStorage.setItem("clout-oops-api", JSON.stringify({endpoint:$("apiEndpoint").value.trim(), model:$("apiModel").value.trim(), key:$("apiKey").value.trim()}));
-$("saveApiStatus").textContent = "保存しました（このブラウザのローカルストレージのみ）。";
+$("saveApiStatus").textContent = "保存しました（このブラウザのローカルストレージのみ）。" + (dummyFilled ? "ローカル接続のため、APIキーに dummy を自動で入れました。" : "");
 }catch(e){ $("saveApiStatus").textContent = "保存できませんでした： " + e.message;}
 });
 loadApiSettings();
 
+/* 「モデルを取得」：押されたときだけ GET /v1/models を叩き、一覧から選ばせる */
+$("modelSelect").addEventListener("change", function(){
+if(!this.value) return;
+$("apiModel").value = this.value;
+$("fetchModelsStatus").textContent = "モデル「" + this.value + "」を選びました。「設定を保存する」を押してください。";
+});
+$("fetchModelsBtn").addEventListener("click", function(){
+var btn = $("fetchModelsBtn"), status = $("fetchModelsStatus"), select = $("modelSelect");
+var parsed = parseEndpoint($("apiEndpoint").value);
+if(!parsed){
+status.textContent = "エンドポイントの形が読み取れませんでした。例： http://127.0.0.1:1234 のように入れてください。";
+return;
+}
+ensureLocalDummy(parsed);
+normalizeEndpointField(parsed);
+var key = $("apiKey").value.trim();
+btn.disabled = true;
+status.textContent = "モデル一覧を取得中…（" + parsed.modelsUrl + "）";
+var controller = (typeof AbortController !== "undefined")? new AbortController(): null;
+var timer = controller? setTimeout(function(){ controller.abort();}, 15000): null;
+var headers = {};
+if(key) headers["Authorization"] = "Bearer " + key;
+fetch(parsed.modelsUrl, {method:"GET", headers:headers, signal: controller? controller.signal: undefined})
+.then(function(r){
+if(r.status === 401 || r.status === 403){
+throw new Error("HTTP " + r.status + "：この接続先はAPIキーが必要です。「API設定」のAPIキー欄に正しいキーを入れてから、もう一度「モデルを取得」を押してください。");
+}
+if(!r.ok) throw new Error("HTTP " + r.status + " が返りました。エンドポイントのアドレスとポートが合っているか確認してください。");
+return r.json();
+})
+.then(function(j){
+var list = (j && (j.data || j.models)) || [];
+var ids = [];
+for(var i=0;i<list.length;i++){
+var id = typeof list[i] === "string"? list[i]: (list[i] && list[i].id);
+if(id && ids.indexOf(id) < 0) ids.push(id);
+}
+if(!ids.length){
+select.hidden = true;
+status.textContent = "接続できましたが、モデルが1件も返りませんでした。LM Studioの場合はモデルを読み込んで「Loaded Models」にREADYと表示されているか確認してください。";
+return;
+}
+select.innerHTML = "";
+var current = $("apiModel").value.trim();
+if(ids.length > 1 && ids.indexOf(current) < 0){
+var ph = document.createElement("option");
+ph.value = ""; ph.textContent = "モデルを選んでください（" + ids.length + "件）";
+select.appendChild(ph);
+}
+ids.forEach(function(id){
+var opt = document.createElement("option");
+opt.value = id; opt.textContent = id;
+select.appendChild(opt);
+});
+select.hidden = false;
+if(ids.length === 1){
+select.value = ids[0];
+$("apiModel").value = ids[0];
+status.textContent = "接続OK：モデル1件「" + ids[0] + "」を自動で選びました。「設定を保存する」を押してください。";
+}else if(ids.indexOf(current) >= 0){
+select.value = current;
+status.textContent = "接続OK：モデル" + ids.length + "件。現在のモデル名「" + current + "」が一覧にあります。変えたい場合は一覧から選んでください。";
+}else{
+select.value = "";
+$("apiModel").value = "";
+status.textContent = "接続OK：モデル" + ids.length + "件。一覧から使うモデルを選んでください。";
+}
+})
+.catch(function(err){
+select.hidden = true;
+if(err && err.name === "AbortError"){
+status.textContent = "15秒待っても応答がありませんでした。サーバーが起動しているか、エンドポイントのポート番号が合っているか確認してください。";
+}else if(err && /^HTTP /.test(err.message)){
+status.textContent = "モデルを取得できませんでした（" + err.message + "）";
+}else{
+status.textContent = "接続できませんでした。サーバーが起動しているか、エンドポイントのアドレスとポートが合っているか確認してください。LM Studioの場合は「Server Settings」の「Enable CORS」がオンになっているかも確認してください（オンにした後は「Status」トグルでサーバーを再起動）。ブラウザがローカルネットワークへの接続許可を求めた場合は、許可してください。";
+}
+})
+.then(function(){
+if(timer) clearTimeout(timer);
+btn.disabled = false;
+});
+});
+
 function runApi(input, mode, signal, seq){
-var endpoint = $("apiEndpoint").value.trim(), model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
+var parsed = parseEndpoint($("apiEndpoint").value);
+ensureLocalDummy(parsed); /* ローカル接続でキー空欄なら dummy を自動補完 */
+normalizeEndpointField(parsed);
+var endpoint = parsed? parsed.chatUrl: $("apiEndpoint").value.trim();
+var model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
 var status = $("statusLine");
 if(!key){ status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。"; $("apiSettings").open = true; return Promise.resolve();}
+if(!model){ status.textContent = "モデル名が未入力です。「API設定」でエンドポイントを入れ、「モデルを取得」から選んでください。"; $("apiSettings").open = true; return Promise.resolve();}
 /* ストリーミングで届いた本文。生成中エリアに逐次表示し、完了後に通常のカード生成へ渡す */
 var partial = "";
 function showPartial(){
@@ -945,7 +1097,7 @@ return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/jso
 body: JSON.stringify({ model:model, temperature:0.9, stream:true, messages:[{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}]})
 }).then(function(r){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
-if(!r.ok) throw new Error("HTTP "+r.status);
+if(!r.ok){ var httpErr = new Error("HTTP "+r.status); httpErr.status = r.status; throw httpErr;}
 var ct = (r.headers && r.headers.get)? (r.headers.get("content-type") || ""): "";
 if(ct.indexOf("text/event-stream") < 0){
 /* streamを無視するエンドポイント対策：JSON一括パースに落とす（分岐はここだけ） */
@@ -974,7 +1126,12 @@ status.textContent = "キャンセルしました。もう一度「驚かせる�
 return;
 }
 showPartialResult();
-status.textContent = "API呼び出しに失敗しました（"+err.message+"）。エンドポイント・キー・CORS設定をご確認ください。LM Studioの場合は「Server Settings」の「Enable CORS」をオンにして、サーバーを再起動してください。疑似AIデモに切り替えるとキーなしで試せます。";
+if(err && (err.status === 401 || err.status === 403)){
+status.textContent = "APIキーが受け付けられませんでした（HTTP "+err.status+"）。「API設定」のAPIキー欄に正しいキーを入れて保存してください。ローカルサーバー側でキーを設定している場合も、そのキーの入力が必要です。";
+$("apiSettings").open = true;
+return;
+}
+status.textContent = "API呼び出しに失敗しました（"+err.message+"）。サーバーが起動しているか、エンドポイント・キー・CORS設定をご確認ください。LM Studioの場合は「Server Settings」の「Enable CORS」をオンにして、サーバーを再起動してください。疑似AIデモに切り替えるとキーなしで試せます。";
 });
 }
 function abortError(){
@@ -990,8 +1147,14 @@ var input = $("inputText").value.trim();
 var status = $("statusLine");
 if(!input){ $("resultArea").classList.remove("show"); $("inputText").focus(); return;}
 if(state.engine==="api"){
+ensureLocalDummy(parseEndpoint($("apiEndpoint").value)); /* ローカル接続なら dummy 自動補完で通す */
 if(!$("apiKey").value.trim()){
 status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。";
+$("apiSettings").open = true;
+return;
+}
+if(!$("apiModel").value.trim()){
+status.textContent = "モデル名が未入力です。「API設定」でエンドポイントを入れ、「モデルを取得」から選んでください。";
 $("apiSettings").open = true;
 return;
 }
