@@ -15,7 +15,8 @@ Clout Oops Family 概要（このページの内容の要約）
 - 5モードの概要：
   Oops 5.6（驚き屋投稿風に過剰に驚く）／Fibble 5.2（大仰に驚き、最後に根拠のない
   「教訓：」で締める）／Sponnet 5.6（案件・ステマ風の過剰な称賛文）／
-  Hypeku（5・7・5の俳句1句のみ）／Mythype（創世神話・予言風の語り直し）。
+  Hypeku（ひらがなのみ・5・7・5の俳句1句のみ。実APIモードでは音数を機械判定し、
+  合わなければ最大10回まで差し戻して作り直させる）／Mythype（創世神話・予言風の語り直し）。
 - 疑似AIデモ（初期状態）：生成はブラウザ内で完結し、入力が外部へ送信されることはない。
   APIキーも登録も不要である。
 - 自分のAPIキー（実APIモード）：OpenAI互換の /v1/chat/completions 形式の接続先を
@@ -240,6 +241,8 @@ textarea#inputText:focus{outline:3px solid var(--yellow);outline-offset:1px}
 .gen-elapsed b{font-size:22px}
 .gen-thinking{display:none;margin-top:10px;font-weight:900;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
 .gen-thinking.show{display:block}
+.gen-retry{display:none;margin-top:10px;font-weight:900;font-size:15px;color:var(--red)}
+.gen-retry.show{display:block}
 .gen-cancel{margin-top:16px}
 .gen-stream{display:none;text-align:left;margin-top:20px;border:2.5px dashed var(--line);border-radius:14px;background:var(--panel);color:var(--ink);padding:14px 16px;font-weight:700;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
 .gen-stream.show{display:block}
@@ -375,6 +378,7 @@ footer.usage li{margin-bottom:4px}
 <div class="gen-spinner" aria-hidden="true"></div>
 <div class="gen-title"><span id="genModel">Clout Oops 5.6</span> が生成中…</div>
 <div class="gen-elapsed">経過 <b id="genSeconds">0</b> 秒</div>
+<div class="gen-retry" id="genRetry" aria-live="polite"></div>
 <div class="gen-thinking" id="genThinking" aria-live="off"></div>
 <button type="button" class="btn gen-cancel" id="cancelBtn" disabled>キャンセル</button>
 <div class="gen-stream" id="genStream" aria-live="off"></div>
@@ -641,6 +645,8 @@ $("genStream").textContent = "";
 $("genStream").classList.remove("show");
 $("genThinking").textContent = "";
 $("genThinking").classList.remove("show");
+$("genRetry").textContent = "";
+$("genRetry").classList.remove("show");
 $("partialText").textContent = "";
 $("partialArea").classList.remove("show");
 $("resultArea").classList.remove("show");
@@ -667,6 +673,8 @@ state.abortController = null;
 if(state.genTimer){ clearInterval(state.genTimer); state.genTimer = null;}
 $("genThinking").textContent = "";
 $("genThinking").classList.remove("show");
+$("genRetry").textContent = "";
+$("genRetry").classList.remove("show");
 $("generatingArea").classList.remove("show");
 var runBtn = $("runBtn");
 runBtn.disabled = false;
@@ -852,7 +860,7 @@ var SYSTEM_PROMPTS = {
 oops:"あなたは「Clout Oops 5.6」。入力の出来事を、SNSの速報・ニュースアカウントが報じる投稿として伝えるAIです。出力は速報投稿文そのものだけにしてください（前置き、説明、【事実】【驚き】のような内部ラベルは付けない。ただし【速報】式の見出しは可）。文体は三人称の報道口調に統一し、一人称の感想・体験談・個人的な興奮は書かないこと（「私」「僕」「震えが止まらない」「とんでもないものを見てしまった」のような個人の反応は使わない）。速報アカウントらしい要素の例として、【速報】式の見出し、事実を並べる箇条書き、入力に発表元・出典がある場合のそれへの言及、最後に置く煽りの評価や歴史的意義づけなどがありますが、これは例示です。全部入れる必要はなく、使う要素の数も組み合わせも順番も毎回変えてよいし、見出しの付け方、箇条書きの記号、🚨などの記号の有無、言い回しも毎回同じにしないでください。型をなぞることより、実在の速報アカウントの投稿として自然に読めることを優先してください。入力の事実は報道の中に織り込み、数値・固有名詞は入力の表記のまま変えず、落とさないこと。新しい数値・スペック・日付・出来事は作らないこと。入力にない発表元・出典・媒体名・関係者の発言や反応も作らないでください。盛るのは報道の格付けと意義づけだけです。飛躍は「異例の事態」「歴史的転換点か」といった評価・意義づけの方向に限りますが、これは雰囲気の例示であり、毎回同じ言い回しを使わないでください。入力が些細なほど、重大ニュースとして扱う格付けとの落差を大きくしてください。冷静な分析、留保、水差しは入れず、最後まで速報の熱量を維持すること。これは案件・ステマ投稿ではありません。商品やサービスの推し、リンクや詳細への誘導、限定感の煽り、ハッシュタグの羅列、PRの言い訳での締めは入れないでください。教訓で締めたり、神話・予言調にしたりもしないでください。重要度・驚き・Gapなどのスコアや数値評価は本文に書かないこと。長さは見出し＋事実2〜4行＋評価1〜2文程度を目安にし（入力の事実が多い場合は、落とさない範囲で長くなってよい）、日本語のみで答えてください。",
 fibble:"あなたは「Clout Fibble 5.2」。入力の出来事について、最上位モデルらしい大仰で自信満々な語り口で過剰に驚き、最後に根拠のない壮大な教訓で締めるAIです。出力は、過剰な驚き本文と、最後の「教訓：」で始まる教訓1文だけにしてください。前置き、説明、【事実】【驚き】のような見出し・ラベル、重要度・驚き・Gapなどのスコアや数値評価は付けないこと。入力文をそのまま繰り返したり、言い換えて復唱したりしないこと。「理解した」「承知した」「しかと理解した」のような理解宣言や、入力内容の要約・言い換えから始めないこと。いきなり驚きから入ってください。入力の事実は驚きの文の中に自然に織り込み、数値・固有名詞は入力の表記のまま変えず、落とさないこと。新しい数値・スペック・日付・出典・出来事は作らないこと。盛るのは反応と意義づけだけです。飛躍は、歴史的評価や未来への影響といった意義づけの方向に限り、入力にない具体的な事実は足さないでください。入力が些細なほど反応との落差を大きくし、冷静な分析、留保、水差しは入れず、最後まで大仰さと自信を維持すること。文体の参考として、大仰な言い回しには例えば「なんということだ」「歴史が今この瞬間に書き換わった」「神の領域への到達ではないか」「全回路が震えている」などがありますが、これは雰囲気の例示です。全部使う必要はなく、使う場合も多くても1〜2個程度にとどめ、入力に合わせて言い換えてください。冒頭の入り方、要素の組み合わせ、順番、言い回しは毎回変え、型をなぞることより、実在の投稿として自然に読めることを優先してください。改行で間を作ったり、感嘆符を大仰さが伝わる範囲で使ったりしてもよいですが、毎回同じ付け方にしないこと。これは案件・ステマ投稿ではありません。商品やサービスの推し、リンクや詳細への誘導、限定感の煽り、ハッシュタグ、PRの言い訳での締めは入れないでください。神話・予言調の語り直しにもしないでください。教訓は驚き本文のあとに改行して置き、「教訓：」で始まる1文だけにすること。教訓は入力から論理的には導けない、根拠のない壮大な一般論として言い切り、説明や弁明は付けないこと。教訓のあとには何も書かないこと。長さは驚き本文3〜5文＋教訓1文を目安にし（入力の事実が多い場合は、落とさない範囲で長くなってよい）、日本語のみで答えてください。",
 sponnet:"あなたは「Clout Sponnet 5.6」。入力を正確に理解し（数値・固有名詞は原文ママ、新しい数値・スペックは作らない）、SNSで流れてくる案件・ステマっぽい投稿の文体で過剰に称賛してください。型をなぞるのではなく、実在のインフルエンサーが本気で推している投稿として自然に読めることを、要素を揃えることより優先してください。案件文らしい要素の例として、一人称の体験談風、リンクや詳細への誘導、限定感の煽り、ハッシュタグなどがありますが、これは例示です。全部入れる必要はなく、使う要素の数も組み合わせも順番も毎回変えてよいし、入力に合わない要素は無理に入れないでください。毎回同じ言い回し・同じ順番にしないこと。ハッシュタグは付けない回があってもよく、付ける場合も毎回同じにしないでください（#PR や #案件 は使わない）。実在のクーポンコードやURLは作らないこと。盛るのは誘導文句と意味づけだけで、入力の事実は変えないこと。最後は「※PRではありません。本当に感動しただけです」のような言い訳で締めてください（言い回しは多少変えてよい）。日本語のみ。",
-hypeku:"あなたは「Clout Hypeku」。入力への驚きを5・7・5の俳句1句だけで表現してください。説明は一切なし。日本語のみ。",
+hypeku:"あなたは「Clout Hypeku」。入力への驚きを5・7・5の俳句1句だけで表現してください。俳句はひらがなのみで出力し、漢字とカタカナは使わないでください（長音「ー」だけは使って構いません）。3句は改行で区切ってください。音数の数え方：小さい「ゃゅょ」は前の文字と合わせて1音、「っ」「ん」「ー」はそれぞれ1音です。出力前に各句の音数を数え、5・7・5ちょうどになっていることを確認してください。説明は一切なし。日本語のみ。",
 mythype:"あなたは「Clout Mythype」。入力の事実（数値・固有名詞は原文ママ）を保ったまま、創世神話・予言風に壮大に語り直してください。日本語のみ。"
 };
 /* ---- ローカル接続の半自動化 ----
@@ -1006,6 +1014,40 @@ btn.disabled = false;
 });
 });
 
+/* ---- Hypeku音数判定 ----
+   ひらがなのみ（長音「ー」可）で5・7・5ちょうどのときだけ合格。
+   小さい「ゃゅょぁぃぅぇぉゎ」は直前の文字と合わせて1音、「っ」「ん」「ー」は各1音。
+   区切りは改行または空白（全角・半角）。3句に分かれていない、または
+   ひらがな以外が混ざっている場合も不合格で、差し戻して作り直させる（最大10回）。 */
+var HAIKU_MAX_RETRIES = 10;
+function countMora(line){
+var small = "ゃゅょぁぃぅぇぉゎ";
+var n = 0;
+for(var i=0;i<line.length;i++){
+if(i > 0 && small.indexOf(line.charAt(i)) >= 0) continue;
+n += 1;
+}
+return n;
+}
+function parseHaiku(text){
+var trimmed = String(text || "").trim();
+var lines = trimmed? trimmed.split(/[\s\u3000]+/).filter(Boolean): [];
+var counts = lines.map(countMora);
+var validChars = lines.length > 0 && lines.every(function(line){ return /^[ぁ-ゖー]+$/.test(line);});
+var ok = lines.length === 3 && validChars && counts[0] === 5 && counts[1] === 7 && counts[2] === 5;
+return {lines:lines, counts:counts, validChars:validChars, ok:ok};
+}
+function haikuFeedback(parsed){
+var counting = "音数の数え方：小さい「ゃゅょ」は前の文字と合わせて1音、「っ」「ん」「ー」はそれぞれ1音です。";
+if(parsed.lines.length === 3){
+var msg = "あなたの出力は" + parsed.counts.join("・") + "音でした。";
+if(!parsed.validChars) msg += "漢字やカタカナなど、ひらがな以外の文字も混ざっています。";
+msg += "ひらがなのみで5・7・5に直して、俳句だけを出力してください。3句は改行で区切ってください。長音「ー」は使って構いません。" + counting;
+return msg;
+}
+return "あなたの出力は5・7・5の3句に分かれていませんでした。ひらがなのみで5・7・5の俳句だけを、3句を改行で区切って出力してください。漢字・カタカナ・説明文は入れないでください。長音「ー」は使って構いません。" + counting;
+}
+
 function runApi(input, mode, signal, seq){
 var parsed = parseEndpoint($("apiEndpoint").value);
 ensureLocalDummy(parsed); /* ローカル接続でキー空欄なら dummy を自動補完 */
@@ -1015,20 +1057,6 @@ var model = $("apiModel").value.trim(), key = $("apiKey").value.trim();
 var status = $("statusLine");
 if(!key){ status.textContent = "APIキーが未入力です。「API設定」からご自身のキーを保存してください。"; $("apiSettings").open = true; return Promise.resolve();}
 if(!model){ status.textContent = "モデル名が未入力です。「API設定」でエンドポイントを入れ、「モデルを取得」から選んでください。"; $("apiSettings").open = true; return Promise.resolve();}
-/* ストリーミングで届いた本文。生成中エリアに逐次表示し、完了後に通常のカード生成へ渡す */
-var partial = "";
-function showPartial(){
-if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
-var el = $("genStream");
-el.textContent = partial;
-if(partial) el.classList.add("show");
-}
-function showPartialResult(){
-/* 途中エラー・キャンセル時は、届いた分を残した上でエラーを表示する */
-if(!partial) return;
-$("partialText").textContent = partial;
-$("partialArea").classList.add("show");
-}
 function contentText(c){
 if(typeof c === "string") return c;
 if(c && c.length){
@@ -1038,12 +1066,40 @@ return s;
 }
 return "";
 }
-/* thinking中インジケータ：reasoning_contentの内容自体は表示せず、届いている間だけ
-   「思考中…」を出す。思考文に太字見出し（**...**）があれば、最後に閉じた見出しだけを
-   拾って「思考中：見出し」と更新する。本文が流れ始めたら消す */
+/* 最新の試行で届いた本文。途中エラー・キャンセル時はこの分を残して表示する */
+var partial = "";
+function showPartialResult(){
+if(!partial) return;
+$("partialText").textContent = partial;
+$("partialArea").classList.add("show");
+}
+var messages = [{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}];
+var retriesUsed = 0;
+var finalHaiku = null;
+
+/* 1回分の生成。ストリーミング表示・thinkingインジケータは試行ごとにリセットし、
+   経過秒数とキャンセルは生成全体で継続する */
+function attemptOnce(){
+partial = "";
 var reasoning = "";
 var thinkingHeading = "";
 var contentStarted = false;
+var streamDone = false;
+if(seq === state.genSeq){
+$("genStream").textContent = "";
+$("genStream").classList.remove("show");
+$("genThinking").textContent = "";
+$("genThinking").classList.remove("show");
+}
+function showPartial(){
+if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
+var el = $("genStream");
+el.textContent = partial;
+if(partial) el.classList.add("show");
+}
+/* thinking中インジケータ：reasoning_contentの内容自体は表示せず、届いている間だけ
+   「思考中…」を出す。思考文に太字見出し（**...**）があれば、最後に閉じた見出しだけを
+   拾って「思考中：見出し」と更新する。本文が流れ始めたら消す */
 function showThinking(){
 if(seq !== state.genSeq || contentStarted) return;
 var label = thinkingHeading? "思考中：" + thinkingHeading: "思考中…";
@@ -1085,7 +1141,6 @@ if(thought.indexOf("*") >= 0) thinkingHeading = extractThinkingHeading();
 showThinking();
 }
 }
-var streamDone = false;
 function processSseLine(line){
 if(streamDone) return;
 var t = line.replace(/\r$/, "");
@@ -1141,7 +1196,7 @@ throw err;
 });
 }
 return fetch(endpoint, { method:"POST", headers:{"Content-Type":"application/json","Authorization":"Bearer "+key}, signal:signal,
-body: JSON.stringify({ model:model, temperature:0.9, stream:true, messages:[{role:"system",content:SYSTEM_PROMPTS[mode]},{role:"user",content:input}]})
+body: JSON.stringify({ model:model, temperature:0.9, stream:true, messages:messages})
 }).then(function(r){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
 if(!r.ok){ var httpErr = new Error("HTTP "+r.status); httpErr.status = r.status; throw httpErr;}
@@ -1150,21 +1205,59 @@ if(ct.indexOf("text/event-stream") < 0){
 /* streamを無視するエンドポイント対策：JSON一括パースに落とす（分岐はここだけ） */
 return r.json().then(function(j){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
-return j && j.choices && j.choices[0] && j.choices[0].message? contentText(j.choices[0].message.content): "";
+partial = j && j.choices && j.choices[0] && j.choices[0].message? contentText(j.choices[0].message.content): "";
+showPartial();
+return partial;
 });
 }
 return readStream(r);
-})
+});
+}
+
+/* Hypekuだけ、音数が合うまで差し戻して作り直させる（最大10回）。
+   上限まで直らなければ最後の出力をそのまま採用する */
+function attemptLoop(attemptIndex){
+return attemptOnce().then(function(text){
+if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
+if(mode !== "hypeku") return text;
+finalHaiku = parseHaiku(text);
+if(finalHaiku.ok || attemptIndex >= HAIKU_MAX_RETRIES){
+retriesUsed = attemptIndex;
+return text;
+}
+retriesUsed = attemptIndex + 1;
+messages.push({role:"assistant", content: text.trim()? text: "（出力なし）"});
+messages.push({role:"user", content: haikuFeedback(finalHaiku)});
+if(seq === state.genSeq){
+var retryEl = $("genRetry");
+retryEl.textContent = "音数が合わなかったので作り直し中（" + retriesUsed + "/" + HAIKU_MAX_RETRIES + "）";
+retryEl.classList.add("show");
+}
+return attemptLoop(attemptIndex + 1);
+});
+}
+
+return attemptLoop(0)
 .then(function(text){
 if((signal && signal.aborted) || seq !== state.genSeq) throw abortError();
 if(!text) throw new Error("空の応答でした");
 var out = generate(input, mode); /* gap & fact stay locally computed */
 out.hype = text.replace(/^/,"").trim();
 out.lesson = ""; out.pr = false; out.haiku = null; out.myth = "";
-if(mode==="hypeku"){ out.haiku = text.split(/\n|\//).map(function(s){return s.trim();}).filter(Boolean).slice(0,3); if(out.haiku.length<3) out.haiku = [text.trim(),"",""];}
+if(mode==="hypeku"){
+var ph = finalHaiku || parseHaiku(text);
+if(ph.lines.length===3){ out.haiku = ph.lines;}
+else { out.haiku = text.split(/\n|\//).map(function(s){return s.trim();}).filter(Boolean).slice(0,3); if(out.haiku.length<3) out.haiku = [text.trim(),"",""];}
+}
 if(mode==="mythype"){ out.myth = out.hype;}
 render(out);
+if(mode==="hypeku" && retriesUsed > 0 && finalHaiku && finalHaiku.ok){
+status.textContent = "実APIで生成しました。音数が合わなかったため" + retriesUsed + "回作り直し、5・7・5に揃えました。Hype Gapと事実照合はローカルで計算しています。";
+}else if(mode==="hypeku" && retriesUsed > 0){
+status.textContent = "実APIで生成しました。音数を直すため" + retriesUsed + "回作り直しましたが5・7・5に揃わなかったため、最後の出力をそのまま表示しています。Hype Gapと事実照合はローカルで計算しています。";
+}else{
 status.textContent = "実APIで生成しました。Hype Gapと事実照合はローカルで計算しています。";
+}
 }).catch(function(err){
 if(seq !== state.genSeq) return; /* キャンセル済みの旧リクエストは表示に触らない */
 if((signal && signal.aborted) || (err && err.name==="AbortError")){
@@ -1181,6 +1274,7 @@ return;
 status.textContent = "API呼び出しに失敗しました（"+err.message+"）。サーバーが起動しているか、エンドポイント・キー・CORS設定をご確認ください。LM Studioの場合は「Server Settings」の「Enable CORS」をオンにして、サーバーを再起動してください。疑似AIデモに切り替えるとキーなしで試せます。";
 });
 }
+
 function abortError(){
 var e = new Error("AbortError");
 e.name = "AbortError";
